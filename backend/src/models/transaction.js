@@ -9,7 +9,8 @@ const normalizeItems = (items) => {
       if (raw.includes("#")) {
         const parts = raw.split("#");
         if (!it.mechanic_name) it.mechanic_name = parts[0].trim();
-        it.mechanic_rate = Number(parts[1]) || 50;
+        const rNum = Number(parts[1]);
+        it.mechanic_rate = !isNaN(rNum) ? rNum : 50;
       } else if (raw.includes("@")) {
         const parts = raw.split("@");
         if (!it.mechanic_name) it.mechanic_name = parts[0].trim();

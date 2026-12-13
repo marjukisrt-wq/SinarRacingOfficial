@@ -120,4 +120,22 @@ module.exports = {
       return wrapper.response(response, 500, "Gagal menghapus jasa manual", error);
     }
   },
+
+  updateJobMechanic: async (request, response) => {
+    try {
+      const { itemId } = request.params;
+      const { mechanic_name } = request.body;
+      if (!itemId) {
+        return wrapper.response(response, 400, "ID item jasa wajib disertakan");
+      }
+      const updatedItem = await mechanicModel.updateJobMechanic(itemId, mechanic_name || "");
+      return wrapper.response(response, 200, "Mekanik pengerjaan berhasil diperbarui", updatedItem);
+    } catch (error) {
+      console.error(error);
+      if (error.statusCode === 404 || error.statusCode === 400) {
+        return wrapper.response(response, error.statusCode, error.message);
+      }
+      return wrapper.response(response, 500, "Gagal memperbarui mekanik pengerjaan", error);
+    }
+  },
 };

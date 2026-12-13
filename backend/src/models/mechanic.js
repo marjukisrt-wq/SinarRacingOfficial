@@ -375,6 +375,7 @@ module.exports = {
         mObj.total_workshop_share += workshopShare;
         mObj.jobs.push({
           id: trx.id,
+          item_id: item.id,
           invoice_number: trx.invoice_number,
           date: trx.created_at,
           customer_name: trx.customer_name,
@@ -419,7 +420,8 @@ module.exports = {
     const rand = Math.floor(1000 + Math.random() * 9000);
     const invoiceNumber = `MAN-${dateStr}-${rand}`;
     const price = Number(jobData.price) || 0;
-    const rate = Number(jobData.commission_rate || 50);
+    const rawRate = Number(jobData.commission_rate);
+    const rate = (jobData.commission_rate !== undefined && jobData.commission_rate !== null && !isNaN(rawRate)) ? rawRate : 50;
     const mechName = (jobData.mechanic_name || "").trim();
 
     const trxPayload = {
@@ -453,5 +455,73 @@ module.exports = {
 
     const result = await transactionModel.createTransaction(trxPayload, items);
     return result;
+  },
+
+  // Edit / Ganti Mekanik pada item jasa transaksi yang sudah tercatat (Khusus Super Admin)
+  // Tidak mengubah harga, qty, subtotal, tanggal, atau histori transaksi lain
+  updateJobMechanic: async (itemId, mechanicName) => {
+    const { data: existingItem, error: fetchErr } = await withTimeout(
+      supabase
+        .from("transaction_items")
+        .select("*")
+        .eq("id", itemId)
+        .single(),
+      3500
+    );
+
+    if (fetchErr || !existingItem) {
+      const notFoundErr = new Error("Item jasa transaksi tidak ditemukan");
+      notFoundErr.statusCode = 404;
+      throw notFoundErr;
+    }
+
+    if (!existingItem.is_service) {
+      const badReqErr = new Error("Hanya item jasa servis yang dapat diubah mekaniknya");
+      badReqErr.statusCode = 400;
+      throw badReqErr;
+    }
+
+    const cleanMechName = (mechanicName || "").trim();
+    let brandVal = "JASA";
+    let matchedMech = null;
+    let canonicalName = "";
+
+    if (cleanMechName) {
+      const allMechanics = await module.exports.getAllMechanics(true);
+      matchedMech = allMechanics.find(
+        (m) => m.name.toLowerCase().trim() === cleanMechName.toLowerCase()
+      );
+      const rawRate = matchedMech ? Number(matchedMech.commission_rate) : NaN;
+      const rate =
+        matchedMech && matchedMech.commission_rate !== undefined && matchedMech.commission_rate !== null && !isNaN(rawRate)
+          ? rawRate
+          : 50;
+      canonicalName = matchedMech ? matchedMech.name : cleanMechName;
+      brandVal = rate !== 50 ? `MEK:${canonicalName}#${rate}` : `MEK:${canonicalName}`;
+    }
+
+    const updateFields = { brand_name: brandVal };
+    if (Object.prototype.hasOwnProperty.call(existingItem, "mechanic_name")) {
+      updateFields.mechanic_name = canonicalName || null;
+    }
+    if (Object.prototype.hasOwnProperty.call(existingItem, "mechanic_id")) {
+      updateFields.mechanic_id = matchedMech ? matchedMech.id : null;
+    }
+
+    const { data: updatedItem, error: updateErr } = await withTimeout(
+      supabase
+        .from("transaction_items")
+        .update(updateFields)
+        .eq("id", itemId)
+        .select()
+        .single(),
+      3500
+    );
+
+    if (updateErr) {
+      throw updateErr;
+    }
+
+    return updatedItem;
   },
 };

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../utils/api';
+import { useAuth } from '../context/AuthContext';
 import {
   IoBuildOutline,
   IoPersonAddOutline,
@@ -17,6 +18,8 @@ import {
   IoWalletOutline,
   IoConstructOutline,
   IoReceiptOutline,
+  IoWarningOutline,
+  IoPersonOutline,
 } from 'react-icons/io5';
 
 // Format angka menjadi format ribuan Rupiah
@@ -32,7 +35,14 @@ const parseRupiahInput = (val) => {
   return cleanNumber ? Number(cleanNumber) : 0;
 };
 
+const resolveCommissionRate = (rate) => {
+  if (rate === undefined || rate === null || rate === '') return 50;
+  const num = Number(rate);
+  return !isNaN(num) ? num : 50;
+};
+
 export const MechanicsView = () => {
+  const { isSuperAdmin } = useAuth();
   const [activeSubTab, setActiveSubTab] = useState('recap'); // 'recap' atau 'manage'
   const [mechanics, setMechanics] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -56,6 +66,14 @@ export const MechanicsView = () => {
 
   // Modal Detail Rincian Pekerjaan Mekanik
   const [selectedMechanicJobs, setSelectedMechanicJobs] = useState(null);
+
+  // Modal Edit Mekanik Pengerjaan (Khusus Admin / Owner)
+  const [editingJob, setEditingJob] = useState(null);
+  const [editJobSourceMechanic, setEditJobSourceMechanic] = useState('');
+  const [editJobMechName, setEditJobMechName] = useState('');
+  const [editJobIsCustom, setEditJobIsCustom] = useState(false);
+  const [editJobLoading, setEditJobLoading] = useState(false);
+  const [editJobError, setEditJobError] = useState(null);
 
   // Modal Input Jasa Manual Langsung
   const [showManualJobModal, setShowManualJobModal] = useState(false);
@@ -91,9 +109,12 @@ export const MechanicsView = () => {
     try {
       setLoadingRecap(true);
       const res = await api.get(`/mechanics/recap/monthly?month=${month}`);
-      setRecapData(res.data?.data || null);
+      const data = res.data?.data || null;
+      setRecapData(data);
+      return data;
     } catch (e) {
       console.error('Gagal mengambil rekap mekanik:', e);
+      return null;
     } finally {
       setLoadingRecap(false);
     }
@@ -187,7 +208,7 @@ export const MechanicsView = () => {
       ? mechanics.find(m => m.name === presetMechanicName)
       : mechanics.find(m => m.is_active);
     const defaultMech = defaultMechObj?.name || presetMechanicName || '';
-    const defaultRate = defaultMechObj ? (defaultMechObj.commission_rate || 50) : 50;
+    const defaultRate = defaultMechObj ? resolveCommissionRate(defaultMechObj.commission_rate) : 50;
     setManualJobForm({
       mechanic_name: defaultMech,
       is_custom_mechanic: !defaultMech,
@@ -227,7 +248,7 @@ export const MechanicsView = () => {
         vehicle_plate: manualJobForm.vehicle_plate.trim().toUpperCase(),
         vehicle_model: manualJobForm.vehicle_model.trim(),
         price: numPrice,
-        commission_rate: Number(manualJobForm.commission_rate) || 50,
+        commission_rate: resolveCommissionRate(manualJobForm.commission_rate),
         date: manualJobForm.date,
         notes: manualJobForm.notes.trim(),
       });
@@ -239,6 +260,64 @@ export const MechanicsView = () => {
       setManualJobError(err.response?.data?.message || 'Gagal menyimpan pekerjaan jasa manual');
     } finally {
       setManualJobLoading(false);
+    }
+  };
+
+  // Buka Modal Edit Mekanik Pengerjaan (Khusus Admin / Owner)
+  const handleOpenEditJobMechanic = (job, currentMechanicName) => {
+    if (!isSuperAdmin) return;
+    setEditJobError(null);
+    setEditingJob(job);
+    setEditJobSourceMechanic(currentMechanicName || '');
+
+    const isUnassigned = !currentMechanicName || currentMechanicName === 'Umum / Belum Dipilih';
+    if (isUnassigned) {
+      setEditJobMechName('');
+      setEditJobIsCustom(false);
+    } else {
+      const matched = mechanics.find(
+        (m) => m.name.toLowerCase().trim() === currentMechanicName.toLowerCase().trim()
+      );
+      if (matched) {
+        setEditJobMechName(matched.name);
+        setEditJobIsCustom(false);
+      } else {
+        setEditJobMechName(currentMechanicName);
+        setEditJobIsCustom(true);
+      }
+    }
+  };
+
+  const handleSaveEditJobMechanic = async (e) => {
+    e.preventDefault();
+    if (!isSuperAdmin || !editingJob?.item_id) return;
+
+    try {
+      setEditJobLoading(true);
+      setEditJobError(null);
+      await api.put(`/mechanics/job-mechanic/${editingJob.item_id}`, {
+        mechanic_name: editJobMechName.trim(),
+      });
+
+      const freshRecap = await fetchRecap(selectedMonth);
+      if (freshRecap?.mechanics && selectedMechanicJobs) {
+        const refreshedGroup = freshRecap.mechanics.find(
+          (m) => m.name === selectedMechanicJobs.name
+        );
+        if (refreshedGroup && refreshedGroup.jobs && refreshedGroup.jobs.length > 0) {
+          setSelectedMechanicJobs(refreshedGroup);
+        } else {
+          setSelectedMechanicJobs(null);
+        }
+      }
+
+      setEditingJob(null);
+    } catch (err) {
+      setEditJobError(
+        err.response?.data?.message || 'Gagal memperbarui mekanik pengerjaan'
+      );
+    } finally {
+      setEditJobLoading(false);
     }
   };
 
@@ -623,10 +702,36 @@ export const MechanicsView = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {recapData.mechanics.map((m, idx) => (
-                      <tr key={idx} style={{ borderBottom: '1px solid #1e293b' }}>
-                        <td style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#f8fafc' }}>
-                          {m.name}
+                    {recapData.mechanics.map((m, idx) => {
+                      const isUnassignedRow = m.name === 'Umum / Belum Dipilih';
+                      return (
+                      <tr
+                        key={idx}
+                        style={{
+                          borderBottom: '1px solid #1e293b',
+                          background: isUnassignedRow ? 'rgba(245, 158, 11, 0.06)' : 'transparent',
+                        }}
+                      >
+                        <td style={{ padding: '0.85rem 1rem', fontWeight: 700, color: isUnassignedRow ? '#fbbf24' : '#f8fafc' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                            <span>{m.name}</span>
+                            {isUnassignedRow && (
+                              <span style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                background: 'rgba(245, 158, 11, 0.16)',
+                                border: '1px solid rgba(245, 158, 11, 0.4)',
+                                color: '#fbbf24',
+                                padding: '2px 6px',
+                                borderRadius: '4px',
+                                fontSize: '0.68rem',
+                                fontWeight: 700,
+                              }}>
+                                <IoWarningOutline size={12} /> Belum Dipilih
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td style={{ padding: '0.85rem 1rem', color: '#94a3b8' }}>
                           {m.phone || '-'}
@@ -640,7 +745,7 @@ export const MechanicsView = () => {
                             fontWeight: 700,
                             fontSize: '0.75rem',
                           }}>
-                            {m.total_revenue > 0 ? Math.round((m.total_commission / m.total_revenue) * 100) : (m.commission_rate !== undefined ? m.commission_rate : 50)}%
+                            {m.total_revenue > 0 ? Math.round((m.total_commission / m.total_revenue) * 100) : resolveCommissionRate(m.commission_rate)}%
                           </span>
                         </td>
                         <td style={{ padding: '0.85rem 1rem', textAlign: 'center', fontWeight: 700, color: '#facc15' }}>
@@ -662,9 +767,9 @@ export const MechanicsView = () => {
                                 type="button"
                                 onClick={() => setSelectedMechanicJobs(m)}
                                 style={{
-                                  background: '#1e293b',
-                                  border: '1px solid #334155',
-                                  color: '#f8fafc',
+                                  background: isUnassignedRow && isSuperAdmin ? 'rgba(245, 158, 11, 0.18)' : '#1e293b',
+                                  border: isUnassignedRow && isSuperAdmin ? '1px solid rgba(245, 158, 11, 0.45)' : '1px solid #334155',
+                                  color: isUnassignedRow && isSuperAdmin ? '#fbbf24' : '#f8fafc',
                                   padding: '0.35rem 0.65rem',
                                   borderRadius: '6px',
                                   fontSize: '0.75rem',
@@ -675,7 +780,7 @@ export const MechanicsView = () => {
                                   cursor: 'pointer',
                                 }}
                               >
-                                <IoEyeOutline size={14} /> Detail ({m.jobs.length})
+                                <IoEyeOutline size={14} /> {isUnassignedRow && isSuperAdmin ? `Atur Mekanik (${m.jobs.length})` : `Detail (${m.jobs.length})`}
                               </button>
                             ) : (
                               <button
@@ -698,7 +803,7 @@ export const MechanicsView = () => {
                                 + Input Jasa
                               </button>
                             )}
-                            {m.jobs && m.jobs.length > 0 && (
+                            {m.jobs && m.jobs.length > 0 && !isUnassignedRow && (
                               <button
                                 type="button"
                                 onClick={() => handlePrintSlip(m)}
@@ -723,7 +828,8 @@ export const MechanicsView = () => {
                           </div>
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -1018,7 +1124,7 @@ export const MechanicsView = () => {
             border: '1px solid #334155',
             borderRadius: '16px',
             width: '100%',
-            maxWidth: '650px',
+            maxWidth: '720px',
             maxHeight: '85vh',
             display: 'flex',
             flexDirection: 'column',
@@ -1074,25 +1180,54 @@ export const MechanicsView = () => {
                           ({j.subtotal > 0 ? Math.round((Number(j.commission) / Number(j.subtotal)) * 100) : 0}%)
                         </span>
                       </td>
-                      <td style={{ padding: '0.5rem', textAlign: 'center' }}>
-                        {j.invoice_number?.startsWith('MAN-') && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteManualJob(j.id)}
-                            style={{
-                              background: 'transparent',
-                              border: '1px solid rgba(239, 68, 68, 0.3)',
-                              color: '#f87171',
-                              borderRadius: '4px',
-                              padding: '2px 5px',
-                              fontSize: '0.7rem',
-                              cursor: 'pointer'
-                            }}
-                            title="Hapus entri jasa manual ini"
-                          >
-                            <IoTrashOutline size={12} />
-                          </button>
-                        )}
+                      <td style={{ padding: '0.5rem', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                          {isSuperAdmin && j.item_id && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditJobMechanic(j, selectedMechanicJobs.name)}
+                              style={{
+                                background: 'rgba(56, 189, 248, 0.12)',
+                                border: '1px solid rgba(56, 189, 248, 0.35)',
+                                color: '#38bdf8',
+                                borderRadius: '4px',
+                                padding: '3px 7px',
+                                fontSize: '0.7rem',
+                                fontWeight: 600,
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '3px',
+                                cursor: 'pointer'
+                              }}
+                              title="Ubah / pilih mekanik pengerjaan (Khusus Admin / Owner)"
+                            >
+                              <IoPencilOutline size={12} /> Edit
+                            </button>
+                          )}
+                          {j.invoice_number?.startsWith('MAN-') && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteManualJob(j.id)}
+                              style={{
+                                background: 'transparent',
+                                border: '1px solid rgba(239, 68, 68, 0.3)',
+                                color: '#f87171',
+                                borderRadius: '4px',
+                                padding: '3px 5px',
+                                fontSize: '0.7rem',
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                              }}
+                              title="Hapus entri jasa manual ini"
+                            >
+                              <IoTrashOutline size={12} />
+                            </button>
+                          )}
+                          {!isSuperAdmin && !j.invoice_number?.startsWith('MAN-') && (
+                            <span style={{ fontSize: '0.68rem', color: '#64748b' }}>-</span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -1107,26 +1242,33 @@ export const MechanicsView = () => {
                   Rp {Number(selectedMechanicJobs.total_commission).toLocaleString('id-ID')}
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
-                <button
-                  type="button"
-                  onClick={() => handlePrintSlip(selectedMechanicJobs)}
-                  style={{
-                    background: '#0284c7',
-                    color: '#fff',
-                    border: 'none',
-                    padding: '0.5rem 1rem',
-                    borderRadius: '6px',
-                    fontSize: '0.8rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.35rem'
-                  }}
-                >
-                  <IoPrintOutline size={15} /> Cetak Slip
-                </button>
+              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                {!isSuperAdmin && (
+                  <span style={{ fontSize: '0.7rem', color: '#94a3b8', marginRight: '0.35rem' }}>
+                    Perubahan mekanik hanya dapat dilakukan oleh Admin / Owner
+                  </span>
+                )}
+                {selectedMechanicJobs.name !== 'Umum / Belum Dipilih' && (
+                  <button
+                    type="button"
+                    onClick={() => handlePrintSlip(selectedMechanicJobs)}
+                    style={{
+                      background: '#0284c7',
+                      color: '#fff',
+                      border: 'none',
+                      padding: '0.5rem 1rem',
+                      borderRadius: '6px',
+                      fontSize: '0.8rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.35rem'
+                    }}
+                  >
+                    <IoPrintOutline size={15} /> Cetak Slip
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setSelectedMechanicJobs(null)}
@@ -1148,6 +1290,241 @@ export const MechanicsView = () => {
           </div>
         </div>
       )}
+
+      {/* MODAL EDIT MEKANIK PENGERJAAN (KHUSUS ADMIN / OWNER) */}
+      {editingJob && isSuperAdmin && (() => {
+        const cleanSelected = editJobMechName.trim();
+        const targetMechObj = cleanSelected
+          ? mechanics.find((m) => m.name.toLowerCase().trim() === cleanSelected.toLowerCase())
+          : null;
+        const previewRate = !cleanSelected
+          ? 0
+          : targetMechObj
+            ? resolveCommissionRate(targetMechObj.commission_rate)
+            : 50;
+        const jobPrice = Number(editingJob.subtotal || editingJob.price || 0);
+        const previewComm = Math.round((jobPrice * previewRate) / 100);
+        const previewWorkshop = jobPrice - previewComm;
+
+        return (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(5, 8, 15, 0.88)',
+            zIndex: 10000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem',
+          }}>
+            <div style={{
+              background: '#0f172a',
+              border: '1px solid #334155',
+              borderRadius: '16px',
+              width: '100%',
+              maxWidth: '460px',
+              padding: '1.5rem',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.6)',
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                  <div style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '8px',
+                    background: 'rgba(56, 189, 248, 0.15)',
+                    border: '1px solid rgba(56, 189, 248, 0.35)',
+                    color: '#38bdf8',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}>
+                    <IoPersonOutline size={18} />
+                  </div>
+                  <div>
+                    <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+                      Ubah Mekanik Pengerjaan
+                    </h3>
+                    <span style={{ fontSize: '0.72rem', color: '#38bdf8', fontWeight: 600 }}>
+                      Akses Khusus Admin / Owner
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingJob(null)}
+                  style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
+                >
+                  <IoCloseOutline size={22} />
+                </button>
+              </div>
+
+              {/* Ringkasan Item Nota (Read-only agar hitungan tarif tidak berubah) */}
+              <div style={{
+                background: '#0b1120',
+                border: '1px solid #1e293b',
+                borderRadius: '10px',
+                padding: '0.75rem 0.9rem',
+                marginBottom: '1rem',
+                fontSize: '0.78rem',
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                  <span style={{ color: '#94a3b8' }}>No Nota:</span>
+                  <span style={{ color: '#facc15', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{editingJob.invoice_number}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                  <span style={{ color: '#94a3b8' }}>Pekerjaan Jasa:</span>
+                  <span style={{ color: '#f8fafc', fontWeight: 700, textAlign: 'right' }}>{editingJob.service_name}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                  <span style={{ color: '#94a3b8' }}>Tarif Jasa:</span>
+                  <span style={{ color: '#f8fafc', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
+                    Rp {jobPrice.toLocaleString('id-ID')}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: '#94a3b8' }}>Mekanik Sebelumnya:</span>
+                  <span style={{ color: '#cbd5e1', fontWeight: 600 }}>{editJobSourceMechanic || '-'}</span>
+                </div>
+              </div>
+
+              {editJobError && (
+                <div style={{
+                  background: 'rgba(239, 68, 68, 0.15)',
+                  border: '1px solid #ef4444',
+                  color: '#f87171',
+                  padding: '0.65rem',
+                  borderRadius: '6px',
+                  fontSize: '0.8rem',
+                  marginBottom: '1rem',
+                }}>
+                  {editJobError}
+                </div>
+              )}
+
+              <form onSubmit={handleSaveEditJobMechanic}>
+                <div className="form-group" style={{ marginBottom: '1rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                    <label className="form-label" style={{ margin: 0 }}>Pilih Mekanik Baru</label>
+                    <button
+                      type="button"
+                      onClick={() => setEditJobIsCustom((prev) => !prev)}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: '#38bdf8',
+                        fontSize: '0.72rem',
+                        cursor: 'pointer',
+                        fontWeight: 600,
+                        textDecoration: 'underline',
+                      }}
+                    >
+                      {editJobIsCustom ? '← Pilih dari Daftar' : '+ Ketik Nama Manual'}
+                    </button>
+                  </div>
+
+                  {editJobIsCustom ? (
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="Ketik nama mekanik..."
+                      value={editJobMechName}
+                      onChange={(e) => setEditJobMechName(e.target.value)}
+                    />
+                  ) : (
+                    <select
+                      className="form-input"
+                      value={editJobMechName}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === '__CUSTOM__') {
+                          setEditJobIsCustom(true);
+                          setEditJobMechName('');
+                        } else {
+                          setEditJobMechName(val);
+                        }
+                      }}
+                    >
+                      <option value="">-- Umum / Belum Dipilih (Tanpa Mekanik) --</option>
+                      {mechanics.map((m) => (
+                        <option key={m.id} value={m.name}>
+                          {m.name} (Bagi Hasil {resolveCommissionRate(m.commission_rate)}%{!m.is_active ? ' - Nonaktif' : ''})
+                        </option>
+                      ))}
+                      <option value="__CUSTOM__">+ Ketik Nama Manual...</option>
+                    </select>
+                  )}
+                </div>
+
+                {/* Preview Hitungan Baru */}
+                <div style={{
+                  marginBottom: '1rem',
+                  padding: '0.75rem',
+                  background: 'rgba(56, 189, 248, 0.08)',
+                  border: '1px solid rgba(56, 189, 248, 0.25)',
+                  borderRadius: '8px',
+                  fontSize: '0.78rem',
+                }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                    <span style={{ color: '#94a3b8' }}>Hak Komisi Mekanik ({previewRate}%):</span>
+                    <strong style={{ color: '#4ade80', fontFamily: 'var(--font-mono)' }}>
+                      Rp {previewComm.toLocaleString('id-ID')}
+                    </strong>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span style={{ color: '#94a3b8' }}>Laba Bersih Bengkel ({100 - previewRate}%):</span>
+                    <strong style={{ color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
+                      Rp {previewWorkshop.toLocaleString('id-ID')}
+                    </strong>
+                  </div>
+                </div>
+
+                <p style={{ fontSize: '0.72rem', color: '#94a3b8', margin: '0 0 1rem 0', lineHeight: 1.4 }}>
+                  Riwayat nota, harga tarif, dan data transaksi lainnya tetap tersimpan utuh dan tidak akan hilang.
+                </p>
+
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <button
+                    type="submit"
+                    disabled={editJobLoading}
+                    style={{
+                      flex: 1,
+                      padding: '0.7rem',
+                      background: '#0284c7',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: '8px',
+                      fontWeight: 700,
+                      fontSize: '0.85rem',
+                      cursor: editJobLoading ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    {editJobLoading ? 'Menyimpan...' : 'Simpan Perubahan Mekanik'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingJob(null)}
+                    style={{
+                      padding: '0.7rem 1rem',
+                      background: '#1e293b',
+                      color: '#94a3b8',
+                      border: '1px solid #334155',
+                      borderRadius: '8px',
+                      fontSize: '0.82rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Batal
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* MODAL INPUT JASA MANUAL MEKANIK */}
       {showManualJobModal && (
@@ -1254,7 +1631,7 @@ export const MechanicsView = () => {
                         setManualJobForm(prev => ({
                           ...prev,
                           mechanic_name: val,
-                          commission_rate: found ? (found.commission_rate || 50) : 50
+                          commission_rate: found ? resolveCommissionRate(found.commission_rate) : 50
                         }));
                       }
                     }}
@@ -1340,7 +1717,10 @@ export const MechanicsView = () => {
               </div>
 
               {/* Preview Perhitungan */}
-              {Number(manualJobForm.price) > 0 && (
+              {Number(manualJobForm.price) > 0 && (() => {
+                const previewRate = resolveCommissionRate(manualJobForm.commission_rate);
+                const commAmt = Math.round((Number(manualJobForm.price) * previewRate) / 100);
+                return (
                 <div style={{
                   marginBottom: '1.25rem',
                   padding: '0.75rem',
@@ -1356,19 +1736,20 @@ export const MechanicsView = () => {
                     </strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                    <span style={{ color: '#94a3b8' }}>Hak Komisi Mekanik ({manualJobForm.commission_rate}%):</span>
+                    <span style={{ color: '#94a3b8' }}>Hak Komisi Mekanik ({previewRate}%):</span>
                     <strong style={{ color: '#4ade80', fontFamily: 'var(--font-mono)' }}>
-                      Rp {Math.round((Number(manualJobForm.price) * (Number(manualJobForm.commission_rate) || 50)) / 100).toLocaleString('id-ID')}
+                      Rp {commAmt.toLocaleString('id-ID')}
                     </strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid rgba(255, 255, 255, 0.1)', paddingTop: '4px', marginTop: '4px' }}>
-                    <span style={{ color: '#94a3b8' }}>Bagian Kas Bengkel ({100 - (Number(manualJobForm.commission_rate) || 50)}%):</span>
+                    <span style={{ color: '#94a3b8' }}>Bagian Kas Bengkel ({100 - previewRate}%):</span>
                     <strong style={{ color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
-                      Rp {(Number(manualJobForm.price) - Math.round((Number(manualJobForm.price) * (Number(manualJobForm.commission_rate) || 50)) / 100)).toLocaleString('id-ID')}
+                      Rp {(Number(manualJobForm.price) - commAmt).toLocaleString('id-ID')}
                     </strong>
                   </div>
                 </div>
-              )}
+                );
+              })()}
 
               <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <button
