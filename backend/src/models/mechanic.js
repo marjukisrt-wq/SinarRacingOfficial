@@ -243,37 +243,77 @@ module.exports = {
     return null;
   },
 
-  // Rekap Jasa per Mekanik (Mendukung Per 2 Minggu: p1 = Tgl 1-15, p2 = Tgl 16-Akhir, atau full = 1 Bulan)
-  getMonthlyRecap: async (yearMonth, period = "full") => {
-    let target = yearMonth;
-    if (!target) {
-      const now = new Date();
-      target = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    }
-
-    const [y, m] = target.split("-").map(Number);
-    const lastDay = new Date(y, m, 0).getDate();
+  // Rekap Jasa per Mekanik (Mendukung Rentang Tanggal / Per 2 Minggu Sabtu, maupun Bulanan Data Lama)
+  getMonthlyRecap: async (yearMonth, period = "full", customStart = null, customEnd = null) => {
     const monthNames = [
       "Januari", "Februari", "Maret", "April", "Mei", "Juni",
       "Juli", "Agustus", "September", "Oktober", "November", "Desember",
     ];
-    const monthLabel = `${monthNames[(m || 1) - 1] || target} ${y}`;
+    const shortMonthNames = [
+      "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+      "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+    ];
+    const weekdayNames = [
+      "Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu",
+    ];
 
-    const normalizedPeriod = period === "p1" || period === "p2" ? period : "full";
-    let startDate = `${target}-01T00:00:00.000Z`;
-    let endDate = `${target}-${String(lastDay).padStart(2, "0")}T23:59:59.999Z`;
-    let periodLabel = `Bulanan (${monthLabel})`;
+    const formatIdDateWithDay = (yyyyMmDd) => {
+      const [yy, mm, dd] = yyyyMmDd.split("-").map(Number);
+      const dt = new Date(Date.UTC(yy, (mm || 1) - 1, dd || 1));
+      const dayName = weekdayNames[dt.getUTCDay()];
+      const monName = shortMonthNames[(mm || 1) - 1] || mm;
+      return `${dayName}, ${dd} ${monName} ${yy}`;
+    };
 
-    if (normalizedPeriod === "p1") {
+    const isValidDateStr = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+
+    let target = yearMonth;
+    let normalizedPeriod = period === "p1" || period === "p2" ? period : "full";
+    let startDate = "";
+    let endDate = "";
+    let periodLabel = "";
+    let dateRangeMeta = {};
+
+    if (isValidDateStr(customStart) && isValidDateStr(customEnd)) {
+      const [sStr, eStr] = customStart <= customEnd ? [customStart, customEnd] : [customEnd, customStart];
+      startDate = new Date(`${sStr}T00:00:00.000+07:00`).toISOString();
+      endDate = new Date(`${eStr}T23:59:59.999+07:00`).toISOString();
+
+      const [sy, sm, sd] = sStr.split("-").map(Number);
+      const [ey, em, ed] = eStr.split("-").map(Number);
+      const diffDays =
+        Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd)) / 86400000) + 1;
+
+      normalizedPeriod = "range";
+      target = `${sStr} s/d ${eStr}`;
+      periodLabel = `${formatIdDateWithDay(sStr)} – ${formatIdDateWithDay(eStr)} (${diffDays} Hari)`;
+      dateRangeMeta = { start: startDate, end: endDate, start_date: sStr, end_date: eStr, days: diffDays };
+    } else {
+      if (!target) {
+        const now = new Date();
+        target = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      }
+
+      const [y, m] = target.split("-").map(Number);
+      const lastDay = new Date(y, m, 0).getDate();
+      const monthLabel = `${monthNames[(m || 1) - 1] || target} ${y}`;
+
       startDate = `${target}-01T00:00:00.000Z`;
-      // 15th 23:59:59.999 WIB (UTC+7)
-      endDate = `${target}-15T16:59:59.999Z`;
-      periodLabel = `Periode 1 (1–15 ${monthLabel})`;
-    } else if (normalizedPeriod === "p2") {
-      // 16th 00:00:00.000 WIB (UTC+7)
-      startDate = `${target}-15T17:00:00.000Z`;
       endDate = `${target}-${String(lastDay).padStart(2, "0")}T23:59:59.999Z`;
-      periodLabel = `Periode 2 (16–${lastDay} ${monthLabel})`;
+      periodLabel = `Bulanan (${monthLabel})`;
+
+      if (normalizedPeriod === "p1") {
+        startDate = `${target}-01T00:00:00.000Z`;
+        // 15th 23:59:59.999 WIB (UTC+7)
+        endDate = `${target}-15T16:59:59.999Z`;
+        periodLabel = `Periode 1 (1–15 ${monthLabel})`;
+      } else if (normalizedPeriod === "p2") {
+        // 16th 00:00:00.000 WIB (UTC+7)
+        startDate = `${target}-15T17:00:00.000Z`;
+        endDate = `${target}-${String(lastDay).padStart(2, "0")}T23:59:59.999Z`;
+        periodLabel = `Periode 2 (16–${lastDay} ${monthLabel})`;
+      }
+      dateRangeMeta = { start: startDate, end: endDate, last_day: lastDay };
     }
 
     // Ambil transaksi COMPLETED
@@ -426,7 +466,7 @@ module.exports = {
       period: target,
       period_type: normalizedPeriod,
       period_label: periodLabel,
-      date_range: { start: startDate, end: endDate, last_day: lastDay },
+      date_range: dateRangeMeta,
       total_workshop_service_omset: totalWorkshopServiceOmset,
       total_workshop_service_count: totalWorkshopServiceCount,
       total_mechanic_commission: totalMechanicCommission,

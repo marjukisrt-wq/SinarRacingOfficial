@@ -20,6 +20,8 @@ import {
   IoReceiptOutline,
   IoWarningOutline,
   IoPersonOutline,
+  IoChevronBackOutline,
+  IoChevronForwardOutline,
 } from 'react-icons/io5';
 
 // Format angka menjadi format ribuan Rupiah
@@ -41,24 +43,49 @@ const resolveCommissionRate = (rate) => {
   return !isNaN(num) ? num : 50;
 };
 
+const formatUtcDateStr = (utcMs) => {
+  const d = new Date(utcMs);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+};
+
+const addDaysToDateStr = (yyyyMmDd, deltaDays) => {
+  const [y, m, d] = yyyyMmDd.split('-').map(Number);
+  const utc = Date.UTC(y, (m || 1) - 1, d || 1) + deltaDays * 86400000;
+  return formatUtcDateStr(utc);
+};
+
+// Siklus gajian 2 minggu fix di hari Sabtu (Minggu s/d Sabtu = 14 hari, patokan gajian Sabtu 26 Des 2026)
+const getActiveBiweeklyRange = () => {
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const anchorStartUtc = Date.UTC(2026, 11, 13); // Minggu, 13 Des 2026 -> berakhir Sabtu, 26 Des 2026
+  const cycleIndex = Math.floor((todayUtc - anchorStartUtc) / (14 * 86400000));
+  const startUtc = anchorStartUtc + cycleIndex * 14 * 86400000;
+  const endUtc = startUtc + 13 * 86400000;
+  return {
+    startDate: formatUtcDateStr(startUtc),
+    endDate: formatUtcDateStr(endUtc),
+  };
+};
+
 export const MechanicsView = () => {
   const { isSuperAdmin } = useAuth();
   const [activeSubTab, setActiveSubTab] = useState('recap'); // 'recap' atau 'manage'
   const [mechanics, setMechanics] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // Filter Bulan & Periode 2 Mingguan (Default: bulan sekarang & periode aktif 1-15 atau 16-akhir)
+  // Filter Mode: 'range' (Per 2 Minggu Sabtu / Pilih Tanggal) atau 'monthly' (Bulanan Data Lama)
   const currentMonthStr = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   };
-  const getDefaultPeriod = () => (new Date().getDate() <= 15 ? 'p1' : 'p2');
   const getLocalDateStr = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   };
+  const [filterMode, setFilterMode] = useState('range');
+  const [dateRange, setDateRange] = useState(getActiveBiweeklyRange);
   const [selectedMonth, setSelectedMonth] = useState(currentMonthStr());
-  const [selectedPeriod, setSelectedPeriod] = useState(getDefaultPeriod());
 
   // Data Rekap Bulanan
   const [recapData, setRecapData] = useState(null);
@@ -110,11 +137,20 @@ export const MechanicsView = () => {
     }
   };
 
-  // Ambil rekap (per 2 minggu atau bulanan)
-  const fetchRecap = async (month = selectedMonth, period = selectedPeriod) => {
+  // Ambil rekap (per 2 minggu / pilih tanggal, atau bulanan data lama)
+  const fetchRecap = async (opts = {}) => {
+    const mode = opts.mode ?? filterMode;
+    const start = opts.startDate ?? dateRange.startDate;
+    const end = opts.endDate ?? dateRange.endDate;
+    const month = opts.month ?? selectedMonth;
+
     try {
       setLoadingRecap(true);
-      const res = await api.get(`/mechanics/recap/monthly?month=${month}&period=${period}`);
+      const url =
+        mode === 'range'
+          ? `/mechanics/recap/monthly?start_date=${start}&end_date=${end}`
+          : `/mechanics/recap/monthly?month=${month}&period=full`;
+      const res = await api.get(url);
       const data = res.data?.data || null;
       setRecapData(data);
       return data;
@@ -128,18 +164,44 @@ export const MechanicsView = () => {
 
   useEffect(() => {
     fetchMechanics();
-    fetchRecap(selectedMonth, selectedPeriod);
+    fetchRecap();
   }, []);
+
+  const handleFilterModeChange = (nextMode) => {
+    setFilterMode(nextMode);
+    fetchRecap({ mode: nextMode });
+  };
 
   const handleMonthChange = (e) => {
     const val = e.target.value;
     setSelectedMonth(val);
-    fetchRecap(val, selectedPeriod);
+    fetchRecap({ mode: 'monthly', month: val });
   };
 
-  const handlePeriodChange = (periodVal) => {
-    setSelectedPeriod(periodVal);
-    fetchRecap(selectedMonth, periodVal);
+  const handleDateChange = (field, val) => {
+    if (!val) return;
+    let nextStart = field === 'startDate' ? val : dateRange.startDate;
+    let nextEnd = field === 'endDate' ? val : dateRange.endDate;
+    if (nextStart > nextEnd) {
+      if (field === 'startDate') nextEnd = val;
+      else nextStart = val;
+    }
+    setDateRange({ startDate: nextStart, endDate: nextEnd });
+    fetchRecap({ mode: 'range', startDate: nextStart, endDate: nextEnd });
+  };
+
+  const handleShiftBiweekly = (deltaDays) => {
+    const nextStart = addDaysToDateStr(dateRange.startDate, deltaDays);
+    const nextEnd = addDaysToDateStr(dateRange.endDate, deltaDays);
+    setDateRange({ startDate: nextStart, endDate: nextEnd });
+    fetchRecap({ mode: 'range', startDate: nextStart, endDate: nextEnd });
+  };
+
+  const handleResetActiveBiweekly = () => {
+    const activeRange = getActiveBiweeklyRange();
+    setDateRange(activeRange);
+    setFilterMode('range');
+    fetchRecap({ mode: 'range', ...activeRange });
   };
 
   // Buka Modal Tambah/Edit
@@ -173,7 +235,7 @@ export const MechanicsView = () => {
       }
       setShowModal(false);
       fetchMechanics();
-      fetchRecap(selectedMonth, selectedPeriod);
+      fetchRecap();
     } catch (err) {
       setFormError(err.response?.data?.message || 'Gagal menyimpan data mekanik');
     }
@@ -187,7 +249,7 @@ export const MechanicsView = () => {
     try {
       await api.delete(`/mechanics/${mechanic.id}`);
       fetchMechanics();
-      fetchRecap(selectedMonth, selectedPeriod);
+      fetchRecap();
     } catch (e) {
       alert(e.response?.data?.message || 'Gagal menghapus data mekanik');
     }
@@ -203,7 +265,7 @@ export const MechanicsView = () => {
     try {
       await api.put(`/mechanics/${mechanic.id}`, { is_active: !mechanic.is_active });
       fetchMechanics();
-      fetchRecap(selectedMonth, selectedPeriod);
+      fetchRecap();
     } catch (e) {
       alert('Gagal mengubah status mekanik');
     }
@@ -264,7 +326,7 @@ export const MechanicsView = () => {
         notes: manualJobForm.notes.trim(),
       });
       setShowManualJobModal(false);
-      fetchRecap(selectedMonth, selectedPeriod);
+      fetchRecap();
       fetchMechanics();
       alert('Pekerjaan jasa mekanik berhasil dicatat & disinkronkan ke Rekap Mekanik!');
     } catch (err) {
@@ -310,7 +372,7 @@ export const MechanicsView = () => {
         mechanic_name: editJobMechName.trim(),
       });
 
-      const freshRecap = await fetchRecap(selectedMonth, selectedPeriod);
+      const freshRecap = await fetchRecap();
       if (freshRecap?.mechanics && selectedMechanicJobs) {
         const refreshedGroup = freshRecap.mechanics.find(
           (m) => m.name === selectedMechanicJobs.name
@@ -342,7 +404,7 @@ export const MechanicsView = () => {
           jobs: prev.jobs.filter(j => j.id !== jobId)
         }));
       }
-      fetchRecap(selectedMonth, selectedPeriod);
+      fetchRecap();
     } catch (e) {
       alert('Gagal menghapus entri jasa manual');
     }
@@ -547,7 +609,7 @@ export const MechanicsView = () => {
       {/* ======================================================== */}
       {activeSubTab === 'recap' && (
         <div>
-          {/* Bar Kontrol Bulan, Periode 2 Minggu & Tombol Cetak */}
+          {/* Bar Kontrol Filter Tanggal (Per 2 Minggu Sabtu) / Bulanan & Tombol Cetak */}
           <div style={{
             background: 'var(--bg-card)',
             border: '1px solid var(--border-color)',
@@ -561,27 +623,7 @@ export const MechanicsView = () => {
             marginBottom: '1.25rem',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-                <IoCalendarOutline size={20} style={{ color: '#facc15' }} />
-                <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Bulan:</label>
-                <input
-                  type="month"
-                  value={selectedMonth}
-                  onChange={handleMonthChange}
-                  style={{
-                    background: '#0f172a',
-                    border: '1px solid #334155',
-                    borderRadius: '8px',
-                    padding: '0.45rem 0.75rem',
-                    color: '#f8fafc',
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                    outline: 'none',
-                  }}
-                />
-              </div>
-
-              {/* Pilihan Periode 2 Minggu / Bulanan */}
+              {/* Mode Toggle */}
               <div style={{
                 display: 'inline-flex',
                 gap: '4px',
@@ -589,36 +631,156 @@ export const MechanicsView = () => {
                 padding: '4px',
                 borderRadius: '8px',
                 border: '1px solid #334155',
-                flexWrap: 'wrap',
               }}>
-                {[
-                  { id: 'p1', label: 'Tgl 1–15 (2 Minggu ke-1)' },
-                  { id: 'p2', label: 'Tgl 16–Akhir (2 Minggu ke-2)' },
-                  { id: 'full', label: '1 Bulan Penuh' },
-                ].map((opt) => {
-                  const active = selectedPeriod === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => handlePeriodChange(opt.id)}
-                      style={{
-                        padding: '0.38rem 0.75rem',
-                        borderRadius: '6px',
-                        border: 'none',
-                        fontSize: '0.78rem',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        background: active ? '#0284c7' : 'transparent',
-                        color: active ? '#fff' : '#94a3b8',
-                        transition: 'all 0.15s',
-                      }}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
+                <button
+                  type="button"
+                  onClick={() => handleFilterModeChange('range')}
+                  style={{
+                    padding: '0.38rem 0.75rem',
+                    borderRadius: '6px',
+                    border: 'none',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    background: filterMode === 'range' ? '#0284c7' : 'transparent',
+                    color: filterMode === 'range' ? '#fff' : '#94a3b8',
+                  }}
+                >
+                  Per 2 Minggu (Sabtu)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleFilterModeChange('monthly')}
+                  style={{
+                    padding: '0.38rem 0.75rem',
+                    borderRadius: '6px',
+                    border: 'none',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    background: filterMode === 'monthly' ? '#0284c7' : 'transparent',
+                    color: filterMode === 'monthly' ? '#fff' : '#94a3b8',
+                  }}
+                >
+                  Bulanan (Data Lama)
+                </button>
               </div>
+
+              {filterMode === 'range' ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                  <IoCalendarOutline size={18} style={{ color: '#facc15' }} />
+                  <button
+                    type="button"
+                    onClick={() => handleShiftBiweekly(-14)}
+                    style={{
+                      background: '#0f172a',
+                      border: '1px solid #334155',
+                      color: '#cbd5e1',
+                      borderRadius: '7px',
+                      padding: '0.42rem 0.55rem',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                    }}
+                    title="Mundur 2 Minggu (14 Hari)"
+                  >
+                    <IoChevronBackOutline size={15} />
+                  </button>
+                  <input
+                    type="date"
+                    value={dateRange.startDate}
+                    onChange={(e) => handleDateChange('startDate', e.target.value)}
+                    style={{
+                      background: '#0f172a',
+                      border: '1px solid #334155',
+                      borderRadius: '8px',
+                      padding: '0.4rem 0.65rem',
+                      color: '#f8fafc',
+                      fontSize: '0.82rem',
+                      fontWeight: 600,
+                      outline: 'none',
+                    }}
+                  />
+                  <span style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 700 }}>s/d</span>
+                  <input
+                    type="date"
+                    value={dateRange.endDate}
+                    onChange={(e) => handleDateChange('endDate', e.target.value)}
+                    style={{
+                      background: '#0f172a',
+                      border: '1px solid #334155',
+                      borderRadius: '8px',
+                      padding: '0.4rem 0.65rem',
+                      color: '#f8fafc',
+                      fontSize: '0.82rem',
+                      fontWeight: 600,
+                      outline: 'none',
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleShiftBiweekly(14)}
+                    style={{
+                      background: '#0f172a',
+                      border: '1px solid #334155',
+                      color: '#cbd5e1',
+                      borderRadius: '7px',
+                      padding: '0.42rem 0.55rem',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                    }}
+                    title="Maju 2 Minggu (14 Hari)"
+                  >
+                    <IoChevronForwardOutline size={15} />
+                  </button>
+                  {(() => {
+                    const active = getActiveBiweeklyRange();
+                    const isDefault =
+                      dateRange.startDate === active.startDate &&
+                      dateRange.endDate === active.endDate;
+                    if (isDefault) return null;
+                    return (
+                      <button
+                        type="button"
+                        onClick={handleResetActiveBiweekly}
+                        style={{
+                          background: 'rgba(250, 204, 21, 0.14)',
+                          border: '1px solid rgba(250, 204, 21, 0.38)',
+                          color: '#facc15',
+                          borderRadius: '7px',
+                          padding: '0.4rem 0.65rem',
+                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Periode Gajian Ini
+                      </button>
+                    );
+                  })()}
+                </div>
+              ) : (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                  <IoCalendarOutline size={20} style={{ color: '#facc15' }} />
+                  <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Bulan:</label>
+                  <input
+                    type="month"
+                    value={selectedMonth}
+                    onChange={handleMonthChange}
+                    style={{
+                      background: '#0f172a',
+                      border: '1px solid #334155',
+                      borderRadius: '8px',
+                      padding: '0.45rem 0.75rem',
+                      color: '#f8fafc',
+                      fontSize: '0.85rem',
+                      fontWeight: 600,
+                      outline: 'none',
+                    }}
+                  />
+                </div>
+              )}
             </div>
 
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>

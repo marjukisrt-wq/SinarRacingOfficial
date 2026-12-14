@@ -83,8 +83,8 @@ module.exports = {
 
   getMonthlyRecap: async (request, response) => {
     try {
-      const { month, period } = request.query; // month: "2026-12", period: "p1" | "p2" | "full"
-      const recap = await mechanicModel.getMonthlyRecap(month, period);
+      const { month, period, start_date, end_date } = request.query;
+      const recap = await mechanicModel.getMonthlyRecap(month, period, start_date, end_date);
       return wrapper.response(response, 200, "Berhasil mengambil rekap jasa mekanik", recap);
     } catch (error) {
       console.error(error);
