@@ -47,12 +47,18 @@ export const MechanicsView = () => {
   const [mechanics, setMechanics] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // Filter Bulan (Default bulan sekarang YYYY-MM)
+  // Filter Bulan & Periode 2 Mingguan (Default: bulan sekarang & periode aktif 1-15 atau 16-akhir)
   const currentMonthStr = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   };
+  const getDefaultPeriod = () => (new Date().getDate() <= 15 ? 'p1' : 'p2');
+  const getLocalDateStr = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
   const [selectedMonth, setSelectedMonth] = useState(currentMonthStr());
+  const [selectedPeriod, setSelectedPeriod] = useState(getDefaultPeriod());
 
   // Data Rekap Bulanan
   const [recapData, setRecapData] = useState(null);
@@ -104,11 +110,11 @@ export const MechanicsView = () => {
     }
   };
 
-  // Ambil rekap bulanan
-  const fetchRecap = async (month) => {
+  // Ambil rekap (per 2 minggu atau bulanan)
+  const fetchRecap = async (month = selectedMonth, period = selectedPeriod) => {
     try {
       setLoadingRecap(true);
-      const res = await api.get(`/mechanics/recap/monthly?month=${month}`);
+      const res = await api.get(`/mechanics/recap/monthly?month=${month}&period=${period}`);
       const data = res.data?.data || null;
       setRecapData(data);
       return data;
@@ -122,13 +128,18 @@ export const MechanicsView = () => {
 
   useEffect(() => {
     fetchMechanics();
-    fetchRecap(selectedMonth);
+    fetchRecap(selectedMonth, selectedPeriod);
   }, []);
 
   const handleMonthChange = (e) => {
     const val = e.target.value;
     setSelectedMonth(val);
-    fetchRecap(val);
+    fetchRecap(val, selectedPeriod);
+  };
+
+  const handlePeriodChange = (periodVal) => {
+    setSelectedPeriod(periodVal);
+    fetchRecap(selectedMonth, periodVal);
   };
 
   // Buka Modal Tambah/Edit
@@ -162,7 +173,7 @@ export const MechanicsView = () => {
       }
       setShowModal(false);
       fetchMechanics();
-      fetchRecap(selectedMonth);
+      fetchRecap(selectedMonth, selectedPeriod);
     } catch (err) {
       setFormError(err.response?.data?.message || 'Gagal menyimpan data mekanik');
     }
@@ -176,7 +187,7 @@ export const MechanicsView = () => {
     try {
       await api.delete(`/mechanics/${mechanic.id}`);
       fetchMechanics();
-      fetchRecap(selectedMonth);
+      fetchRecap(selectedMonth, selectedPeriod);
     } catch (e) {
       alert(e.response?.data?.message || 'Gagal menghapus data mekanik');
     }
@@ -192,7 +203,7 @@ export const MechanicsView = () => {
     try {
       await api.put(`/mechanics/${mechanic.id}`, { is_active: !mechanic.is_active });
       fetchMechanics();
-      fetchRecap(selectedMonth);
+      fetchRecap(selectedMonth, selectedPeriod);
     } catch (e) {
       alert('Gagal mengubah status mekanik');
     }
@@ -217,7 +228,7 @@ export const MechanicsView = () => {
       vehicle_model: '',
       price: 0,
       commission_rate: defaultRate,
-      date: new Date().toISOString().slice(0, 10),
+      date: getLocalDateStr(),
       notes: '',
     });
     setShowManualJobModal(true);
@@ -253,7 +264,7 @@ export const MechanicsView = () => {
         notes: manualJobForm.notes.trim(),
       });
       setShowManualJobModal(false);
-      fetchRecap(selectedMonth);
+      fetchRecap(selectedMonth, selectedPeriod);
       fetchMechanics();
       alert('Pekerjaan jasa mekanik berhasil dicatat & disinkronkan ke Rekap Mekanik!');
     } catch (err) {
@@ -299,7 +310,7 @@ export const MechanicsView = () => {
         mechanic_name: editJobMechName.trim(),
       });
 
-      const freshRecap = await fetchRecap(selectedMonth);
+      const freshRecap = await fetchRecap(selectedMonth, selectedPeriod);
       if (freshRecap?.mechanics && selectedMechanicJobs) {
         const refreshedGroup = freshRecap.mechanics.find(
           (m) => m.name === selectedMechanicJobs.name
@@ -331,7 +342,7 @@ export const MechanicsView = () => {
           jobs: prev.jobs.filter(j => j.id !== jobId)
         }));
       }
-      fetchRecap(selectedMonth);
+      fetchRecap(selectedMonth, selectedPeriod);
     } catch (e) {
       alert('Gagal menghapus entri jasa manual');
     }
@@ -381,7 +392,7 @@ export const MechanicsView = () => {
             <div><strong>Bagi Hasil Jasa:</strong> ${m.total_revenue > 0 ? Math.round((m.total_commission / m.total_revenue) * 100) : (m.commission_rate !== undefined ? m.commission_rate : 50)}%</div>
           </div>
           <div style="text-align: right;">
-            <div><strong>Periode:</strong> Bulan ${recapData?.period || selectedMonth}</div>
+            <div><strong>Periode:</strong> ${recapData?.period_label || `Bulan ${recapData?.period || selectedMonth}`}</div>
             <div><strong>Tanggal Cetak:</strong> ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
             <div><strong>Total Pekerjaan:</strong> ${m.jobs?.length || 0} Unit / Jasa</div>
           </div>
@@ -483,7 +494,7 @@ export const MechanicsView = () => {
               Rekap Jasa & Staf Mekanik
             </h1>
             <p style={{ fontSize: '0.82rem', color: '#94a3b8', margin: 0 }}>
-              Kelola nama mekanik bengkel & rekapitulasi komisi jasa otomatis per bulan
+              Kelola nama mekanik bengkel & rekapitulasi komisi jasa otomatis per 2 minggu / bulanan
             </p>
           </div>
         </div>
@@ -507,7 +518,7 @@ export const MechanicsView = () => {
               gap: '0.4rem',
             }}
           >
-            <IoDocumentTextOutline size={16} /> Rekap Jasa Bulanan
+            <IoDocumentTextOutline size={16} /> Rekap Jasa & Gaji
           </button>
           <button
             type="button"
@@ -536,7 +547,7 @@ export const MechanicsView = () => {
       {/* ======================================================== */}
       {activeSubTab === 'recap' && (
         <div>
-          {/* Bar Kontrol Bulan & Tombol Cetak */}
+          {/* Bar Kontrol Bulan, Periode 2 Minggu & Tombol Cetak */}
           <div style={{
             background: 'var(--bg-card)',
             border: '1px solid var(--border-color)',
@@ -549,24 +560,65 @@ export const MechanicsView = () => {
             gap: '1rem',
             marginBottom: '1.25rem',
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <IoCalendarOutline size={20} style={{ color: '#facc15' }} />
-              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Pilih Bulan:</label>
-              <input
-                type="month"
-                value={selectedMonth}
-                onChange={handleMonthChange}
-                style={{
-                  background: '#0f172a',
-                  border: '1px solid #334155',
-                  borderRadius: '8px',
-                  padding: '0.45rem 0.75rem',
-                  color: '#f8fafc',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  outline: 'none',
-                }}
-              />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                <IoCalendarOutline size={20} style={{ color: '#facc15' }} />
+                <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Bulan:</label>
+                <input
+                  type="month"
+                  value={selectedMonth}
+                  onChange={handleMonthChange}
+                  style={{
+                    background: '#0f172a',
+                    border: '1px solid #334155',
+                    borderRadius: '8px',
+                    padding: '0.45rem 0.75rem',
+                    color: '#f8fafc',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    outline: 'none',
+                  }}
+                />
+              </div>
+
+              {/* Pilihan Periode 2 Minggu / Bulanan */}
+              <div style={{
+                display: 'inline-flex',
+                gap: '4px',
+                background: '#0f172a',
+                padding: '4px',
+                borderRadius: '8px',
+                border: '1px solid #334155',
+                flexWrap: 'wrap',
+              }}>
+                {[
+                  { id: 'p1', label: 'Tgl 1–15 (2 Minggu ke-1)' },
+                  { id: 'p2', label: 'Tgl 16–Akhir (2 Minggu ke-2)' },
+                  { id: 'full', label: '1 Bulan Penuh' },
+                ].map((opt) => {
+                  const active = selectedPeriod === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handlePeriodChange(opt.id)}
+                      style={{
+                        padding: '0.38rem 0.75rem',
+                        borderRadius: '6px',
+                        border: 'none',
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        background: active ? '#0284c7' : 'transparent',
+                        color: active ? '#fff' : '#94a3b8',
+                        transition: 'all 0.15s',
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -669,10 +721,17 @@ export const MechanicsView = () => {
             borderRadius: '12px',
             overflow: 'hidden',
           }}>
-            <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <h3 style={{ fontSize: '1rem', fontWeight: 800, margin: 0, color: '#f8fafc' }}>
-                Rincian Perolehan Jasa per Mekanik
-              </h3>
+            <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <div>
+                <h3 style={{ fontSize: '1rem', fontWeight: 800, margin: 0, color: '#f8fafc' }}>
+                  Rincian Perolehan Jasa per Mekanik
+                </h3>
+                {recapData?.period_label && (
+                  <span style={{ fontSize: '0.78rem', color: '#38bdf8', fontWeight: 700 }}>
+                    Menampilkan: {recapData.period_label}
+                  </span>
+                )}
+              </div>
               <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
                 Otomatis dihitung dari nota transaksi kasir & input manual
               </span>
@@ -684,7 +743,7 @@ export const MechanicsView = () => {
               </div>
             ) : (!recapData?.mechanics || recapData.mechanics.length === 0) ? (
               <div style={{ padding: '2.5rem', textAlign: 'center', color: '#64748b' }}>
-                Belum ada transaksi jasa servis pada bulan {selectedMonth}.
+                Belum ada transaksi jasa servis pada {recapData?.period_label || selectedMonth}.
               </div>
             ) : (
               <div style={{ overflowX: 'auto' }}>
@@ -1135,7 +1194,7 @@ export const MechanicsView = () => {
                   Rincian Servis: {selectedMechanicJobs.name}
                 </h3>
                 <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                  Periode {recapData?.period} • Total {selectedMechanicJobs.jobs?.length || 0} Pekerjaan
+                  {recapData?.period_label || `Periode ${recapData?.period}`} • Total {selectedMechanicJobs.jobs?.length || 0} Pekerjaan
                 </span>
               </div>
               <button
