@@ -1,4 +1,5 @@
 const mechanicModel = require("../models/mechanic");
+const cashbonModel = require("../models/cashbon");
 const wrapper = require("../utils/wrapper");
 
 module.exports = {
@@ -136,6 +137,86 @@ module.exports = {
         return wrapper.response(response, error.statusCode, error.message);
       }
       return wrapper.response(response, 500, "Gagal memperbarui mekanik pengerjaan", error);
+    }
+  },
+
+  getCashbons: async (request, response) => {
+    try {
+      const [mechanicsList, records, storageMode] = await Promise.all([
+        mechanicModel.getAllMechanics(true),
+        cashbonModel.getAllCashbons(),
+        cashbonModel.getStorageMode(),
+      ]);
+      const summaryMap = cashbonModel.summarizeByMechanic(mechanicsList, records);
+      const summary = Object.values(summaryMap).sort(
+        (a, b) => b.outstanding_cashbon - a.outstanding_cashbon || a.mechanic_name.localeCompare(b.mechanic_name)
+      );
+      const totalOutstanding = summary.reduce((acc, s) => acc + (s.outstanding_cashbon || 0), 0);
+
+      return wrapper.response(response, 200, "Berhasil mengambil data cashbon mekanik", {
+        storage_mode: storageMode,
+        total_outstanding: totalOutstanding,
+        summary,
+        records,
+      });
+    } catch (error) {
+      console.error(error);
+      return wrapper.response(response, 500, "Gagal mengambil data cashbon mekanik", error);
+    }
+  },
+
+  createCashbon: async (request, response) => {
+    try {
+      const { mechanic_id, mechanic_name, type, amount, date, notes } = request.body;
+      if (!mechanic_name || !String(mechanic_name).trim()) {
+        return wrapper.response(response, 400, "Nama mekanik wajib dipilih");
+      }
+      const numericAmount = Number(amount);
+      if (!numericAmount || numericAmount <= 0) {
+        return wrapper.response(response, 400, "Nominal cashbon harus lebih dari Rp 0");
+      }
+
+      const normalizedType = String(type || "PINJAM").toUpperCase() === "BAYAR" ? "BAYAR" : "PINJAM";
+      const allMechanics = await mechanicModel.getAllMechanics(true);
+      const matched = allMechanics.find(
+        (m) => m.name.toLowerCase().trim() === String(mechanic_name).trim().toLowerCase()
+      );
+
+      const created = await cashbonModel.createCashbon({
+        mechanic_id: matched ? matched.id : (mechanic_id || null),
+        mechanic_name: matched ? matched.name : String(mechanic_name).trim(),
+        type: normalizedType,
+        amount: numericAmount,
+        date,
+        notes,
+        created_by: request.user?.name || request.user?.username || "Owner",
+      });
+
+      const msg =
+        normalizedType === "BAYAR"
+          ? "Pembayaran / potong gaji cashbon berhasil dicatat"
+          : "Cashbon (pinjaman) mekanik berhasil dicatat";
+      return wrapper.response(response, 201, msg, created);
+    } catch (error) {
+      console.error(error);
+      return wrapper.response(response, 500, "Gagal mencatat transaksi cashbon", error);
+    }
+  },
+
+  deleteCashbon: async (request, response) => {
+    try {
+      const { cashbonId } = request.params;
+      if (!cashbonId) {
+        return wrapper.response(response, 400, "ID cashbon wajib disertakan");
+      }
+      const removed = await cashbonModel.deleteCashbon(cashbonId);
+      if (!removed) {
+        return wrapper.response(response, 404, "Data transaksi cashbon tidak ditemukan");
+      }
+      return wrapper.response(response, 200, "Catatan cashbon berhasil dihapus", removed);
+    } catch (error) {
+      console.error(error);
+      return wrapper.response(response, 500, "Gagal menghapus catatan cashbon", error);
     }
   },
 };

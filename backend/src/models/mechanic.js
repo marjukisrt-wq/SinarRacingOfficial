@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const supabase = require("../config/supabase");
+const cashbonModel = require("./cashbon");
 
 const LOCAL_FILE = path.resolve(__dirname, "../../data/mechanics.json");
 const CLOUD_FALLBACK_ID = 99; // Row cadangan di Supabase store_settings jika tabel mechanics belum dibuat
@@ -456,9 +457,48 @@ module.exports = {
       .filter((m) => m.total_services > 0 || (m.name !== "Umum / Belum Dipilih"))
       .sort((a, b) => b.total_revenue - a.total_revenue);
 
+    // Hitung saldo & riwayat cashbon per mekanik tanpa mengubah komisi bruto
+    let allCashbons = [];
+    try {
+      allCashbons = await cashbonModel.getAllCashbons();
+    } catch (e) {
+      allCashbons = [];
+    }
+
+    const cbStart =
+      dateRangeMeta.start_date ||
+      (normalizedPeriod === "p2" ? `${target}-16` : `${target}-01`);
+    const cbEnd =
+      dateRangeMeta.end_date ||
+      (normalizedPeriod === "p1"
+        ? `${target}-15`
+        : `${target}-${String(dateRangeMeta.last_day || 31).padStart(2, "0")}`);
+
+    const cashbonSummaryMap = cashbonModel.summarizeByMechanic(
+      mechanicsList,
+      allCashbons,
+      cbStart,
+      cbEnd
+    );
+
     let totalMechanicCommission = 0;
+    let totalOutstandingCashbon = 0;
     for (const m of recapList) {
       totalMechanicCommission += m.total_commission || 0;
+      const key = String(m.name || "").toLowerCase().trim();
+      const cbStats = cashbonSummaryMap[key];
+      const outstanding = cbStats ? cbStats.outstanding_cashbon : 0;
+
+      m.outstanding_cashbon = outstanding;
+      m.total_cashbon_borrowed = cbStats ? cbStats.total_borrowed : 0;
+      m.total_cashbon_paid = cbStats ? cbStats.total_paid : 0;
+      m.period_cashbon_borrowed = cbStats ? cbStats.period_borrowed : 0;
+      m.period_cashbon_paid = cbStats ? cbStats.period_paid : 0;
+      m.net_salary = Math.max(0, (m.total_commission || 0) - outstanding);
+
+      if (m.name !== "Umum / Belum Dipilih") {
+        totalOutstandingCashbon += outstanding;
+      }
     }
     const totalWorkshopServiceProfit = totalWorkshopServiceOmset - totalMechanicCommission;
 
@@ -471,6 +511,7 @@ module.exports = {
       total_workshop_service_count: totalWorkshopServiceCount,
       total_mechanic_commission: totalMechanicCommission,
       total_workshop_service_profit: totalWorkshopServiceProfit,
+      total_outstanding_cashbon: totalOutstandingCashbon,
       mechanics: recapList,
     };
   },

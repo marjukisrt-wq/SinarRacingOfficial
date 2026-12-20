@@ -91,6 +91,21 @@ export const MechanicsView = () => {
   const [recapData, setRecapData] = useState(null);
   const [loadingRecap, setLoadingRecap] = useState(false);
 
+  // Data Cashbon Mekanik
+  const [cashbonData, setCashbonData] = useState({ total_outstanding: 0, summary: [], records: [] });
+  const [loadingCashbons, setLoadingCashbons] = useState(false);
+  const [cashbonFilterMechanic, setCashbonFilterMechanic] = useState('ALL');
+  const [showCashbonModal, setShowCashbonModal] = useState(false);
+  const [cashbonLoading, setCashbonLoading] = useState(false);
+  const [cashbonError, setCashbonError] = useState(null);
+  const [cashbonForm, setCashbonForm] = useState({
+    mechanic_name: '',
+    type: 'PINJAM',
+    amount: 0,
+    date: getLocalDateStr(),
+    notes: '',
+  });
+
   // Modal Tambah/Edit Mekanik
   const [showModal, setShowModal] = useState(false);
   const [editingMechanic, setEditingMechanic] = useState(null);
@@ -162,10 +177,91 @@ export const MechanicsView = () => {
     }
   };
 
+  // Ambil data cashbon mekanik
+  const fetchCashbons = async () => {
+    try {
+      setLoadingCashbons(true);
+      const res = await api.get('/mechanics/cashbons');
+      const data = res.data?.data || { total_outstanding: 0, summary: [], records: [] };
+      setCashbonData(data);
+      return data;
+    } catch (e) {
+      console.error('Gagal mengambil data cashbon:', e);
+      return null;
+    } finally {
+      setLoadingCashbons(false);
+    }
+  };
+
   useEffect(() => {
     fetchMechanics();
     fetchRecap();
+    fetchCashbons();
   }, []);
+
+  const handleOpenCashbonModal = (presetMechanicName = '', presetType = 'PINJAM', presetAmount = 0, presetNotes = '') => {
+    if (!isSuperAdmin) return;
+    setCashbonError(null);
+    const defaultMech = presetMechanicName || mechanics.find((m) => m.is_active)?.name || '';
+    setCashbonForm({
+      mechanic_name: defaultMech,
+      type: presetType,
+      amount: presetAmount || 0,
+      date: getLocalDateStr(),
+      notes: presetNotes || '',
+    });
+    setShowCashbonModal(true);
+  };
+
+  const handleSubmitCashbon = async (e) => {
+    e.preventDefault();
+    if (!isSuperAdmin) return;
+    if (!cashbonForm.mechanic_name.trim()) {
+      setCashbonError('Pilih mekanik terlebih dahulu');
+      return;
+    }
+    const numAmount = Number(cashbonForm.amount) || 0;
+    if (numAmount <= 0) {
+      setCashbonError('Nominal cashbon harus lebih dari Rp 0');
+      return;
+    }
+
+    try {
+      setCashbonLoading(true);
+      setCashbonError(null);
+      await api.post('/mechanics/cashbons', {
+        mechanic_name: cashbonForm.mechanic_name.trim(),
+        type: cashbonForm.type,
+        amount: numAmount,
+        date: cashbonForm.date,
+        notes: cashbonForm.notes.trim(),
+      });
+      setShowCashbonModal(false);
+      await Promise.all([fetchCashbons(), fetchRecap()]);
+    } catch (err) {
+      setCashbonError(err.response?.data?.message || 'Gagal menyimpan catatan cashbon');
+    } finally {
+      setCashbonLoading(false);
+    }
+  };
+
+  const handleDeleteCashbon = async (record) => {
+    if (!isSuperAdmin) return;
+    const labelType = record.type === 'BAYAR' ? 'pelunasan/potong gaji' : 'pinjaman cashbon';
+    if (
+      !window.confirm(
+        `Hapus catatan ${labelType} ${record.mechanic_name} sebesar Rp ${Number(record.amount).toLocaleString('id-ID')}? Saldo utang akan dihitung ulang otomatis.`
+      )
+    ) {
+      return;
+    }
+    try {
+      await api.delete(`/mechanics/cashbons/${record.id}`);
+      await Promise.all([fetchCashbons(), fetchRecap()]);
+    } catch (err) {
+      alert(err.response?.data?.message || 'Gagal menghapus catatan cashbon');
+    }
+  };
 
   const handleFilterModeChange = (nextMode) => {
     setFilterMode(nextMode);
@@ -497,10 +593,31 @@ export const MechanicsView = () => {
             <span>Bagian Laba Bersih Bengkel:</span>
             <span style="font-family: monospace; font-weight: 600;">Rp ${Number(m.total_workshop_share || (m.total_revenue - m.total_commission)).toLocaleString('id-ID')}</span>
           </div>
-          <div class="total-row total-highlight">
-            <span>TOTAL KOMISI BERSIH DIBAYARKAN KE MEKANIK:</span>
-            <span style="font-family: monospace;">Rp ${Number(m.total_commission).toLocaleString('id-ID')}</span>
+          <div class="total-row">
+            <span>Total Hak Komisi Jasa (Bruto):</span>
+            <span style="font-family: monospace; font-weight: 700;">Rp ${Number(m.total_commission).toLocaleString('id-ID')}</span>
           </div>
+          ${Number(m.outstanding_cashbon || 0) > 0 ? `
+            <div class="total-row" style="color: #b91c1c;">
+              <span>Potongan Sisa Cashbon (Utang ke Bos):</span>
+              <span style="font-family: monospace; font-weight: 700;">- Rp ${Number(m.outstanding_cashbon).toLocaleString('id-ID')}</span>
+            </div>
+            <div class="total-row total-highlight">
+              <span>TOTAL GAJI BERSIH DITERIMA MEKANIK:</span>
+              <span style="font-family: monospace;">Rp ${Math.max(0, Number(m.total_commission) - Number(m.outstanding_cashbon)).toLocaleString('id-ID')}</span>
+            </div>
+            ${Number(m.outstanding_cashbon) > Number(m.total_commission) ? `
+              <div class="total-row" style="color: #b45309; font-size: 12px; margin-top: 4px;">
+                <span>Sisa Utang Cashbon Setelah Potong Komisi:</span>
+                <span style="font-family: monospace; font-weight: 700;">Rp ${(Number(m.outstanding_cashbon) - Number(m.total_commission)).toLocaleString('id-ID')}</span>
+              </div>
+            ` : ''}
+          ` : `
+            <div class="total-row total-highlight">
+              <span>TOTAL KOMISI BERSIH DIBAYARKAN KE MEKANIK:</span>
+              <span style="font-family: monospace;">Rp ${Number(m.total_commission).toLocaleString('id-ID')}</span>
+            </div>
+          `}
         </div>
         <div class="signatures">
           <div class="sig-box">
@@ -581,6 +698,37 @@ export const MechanicsView = () => {
             }}
           >
             <IoDocumentTextOutline size={16} /> Rekap Jasa & Gaji
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('cashbon')}
+            style={{
+              padding: '0.55rem 1rem',
+              borderRadius: '8px',
+              border: 'none',
+              fontSize: '0.85rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              background: activeSubTab === 'cashbon' ? '#dc2626' : 'transparent',
+              color: activeSubTab === 'cashbon' ? '#fff' : '#94a3b8',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+            }}
+          >
+            <IoWalletOutline size={16} /> Cashbon Mekanik
+            {Number(cashbonData?.total_outstanding || 0) > 0 && (
+              <span style={{
+                background: activeSubTab === 'cashbon' ? 'rgba(255,255,255,0.2)' : 'rgba(239, 68, 68, 0.2)',
+                color: activeSubTab === 'cashbon' ? '#fff' : '#f87171',
+                fontSize: '0.7rem',
+                padding: '1px 6px',
+                borderRadius: '999px',
+                fontWeight: 800,
+              }}>
+                Rp {Number(cashbonData.total_outstanding).toLocaleString('id-ID')}
+              </span>
+            )}
           </button>
           <button
             type="button"
@@ -873,6 +1021,24 @@ export const MechanicsView = () => {
                 </div>
                 <span style={{ fontSize: '0.72rem', color: '#4ade80' }}>Keuntungan murni masuk ke kas bengkel</span>
               </div>
+
+              <div
+                onClick={() => setActiveSubTab('cashbon')}
+                style={{
+                  background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(15, 23, 42, 0.9))',
+                  border: '1px solid rgba(239, 68, 68, 0.35)',
+                  borderRadius: '12px',
+                  padding: '1.15rem',
+                  cursor: 'pointer',
+                }}
+                title="Klik untuk buka buku cashbon mekanik"
+              >
+                <span style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 600 }}>Total Sisa Cashbon Mekanik</span>
+                <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#f87171', margin: '0.35rem 0 0 0', fontFamily: 'var(--font-mono)' }}>
+                  Rp {Number(recapData.total_outstanding_cashbon || cashbonData?.total_outstanding || 0).toLocaleString('id-ID')}
+                </div>
+                <span style={{ fontSize: '0.72rem', color: '#fca5a5' }}>Utang pinjaman aktif ke bos (klik untuk kelola)</span>
+              </div>
             </div>
           )}
 
@@ -911,20 +1077,25 @@ export const MechanicsView = () => {
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
                   <thead>
-                    <tr style={{ background: '#0b1120', borderBottom: '1px solid var(--border-color)', color: '#94a3b8', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                      <th style={{ padding: '0.85rem 1rem' }}>Mekanik</th>
-                      <th style={{ padding: '0.85rem 1rem' }}>No Kontak</th>
-                      <th style={{ padding: '0.85rem 1rem', textAlign: 'center' }}>Bagi Hasil Jasa</th>
-                      <th style={{ padding: '0.85rem 1rem', textAlign: 'center' }}>Jml Pekerjaan</th>
-                      <th style={{ padding: '0.85rem 1rem', textAlign: 'right' }}>Total Jasa (Rp)</th>
-                      <th style={{ padding: '0.85rem 1rem', textAlign: 'right' }}>Hak Komisi (Rp)</th>
-                      <th style={{ padding: '0.85rem 1rem', textAlign: 'right' }}>Laba Bengkel (Rp)</th>
-                      <th style={{ padding: '0.85rem 1rem', textAlign: 'center' }}>Aksi</th>
+                    <tr style={{ background: '#0b1120', borderBottom: '1px solid var(--border-color)', color: '#94a3b8', fontSize: '0.73rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      <th style={{ padding: '0.85rem 0.9rem' }}>Mekanik</th>
+                      <th style={{ padding: '0.85rem 0.65rem', textAlign: 'center' }}>Bagi Hasil</th>
+                      <th style={{ padding: '0.85rem 0.65rem', textAlign: 'center' }}>Jml</th>
+                      <th style={{ padding: '0.85rem 0.75rem', textAlign: 'right' }}>Total Jasa</th>
+                      <th style={{ padding: '0.85rem 0.75rem', textAlign: 'right' }}>Hak Komisi</th>
+                      <th style={{ padding: '0.85rem 0.75rem', textAlign: 'right' }}>Sisa Cashbon</th>
+                      <th style={{ padding: '0.85rem 0.75rem', textAlign: 'right' }}>Gaji Bersih</th>
+                      <th style={{ padding: '0.85rem 0.75rem', textAlign: 'right' }}>Laba Bengkel</th>
+                      <th style={{ padding: '0.85rem 0.9rem', textAlign: 'center' }}>Aksi</th>
                     </tr>
                   </thead>
                   <tbody>
                     {recapData.mechanics.map((m, idx) => {
                       const isUnassignedRow = m.name === 'Umum / Belum Dipilih';
+                      const outstandingCb = Number(m.outstanding_cashbon || 0);
+                      const netPay = m.net_salary !== undefined
+                        ? Number(m.net_salary)
+                        : Math.max(0, Number(m.total_commission || 0) - outstandingCb);
                       return (
                       <tr
                         key={idx}
@@ -933,7 +1104,7 @@ export const MechanicsView = () => {
                           background: isUnassignedRow ? 'rgba(245, 158, 11, 0.06)' : 'transparent',
                         }}
                       >
-                        <td style={{ padding: '0.85rem 1rem', fontWeight: 700, color: isUnassignedRow ? '#fbbf24' : '#f8fafc' }}>
+                        <td style={{ padding: '0.85rem 0.9rem', fontWeight: 700, color: isUnassignedRow ? '#fbbf24' : '#f8fafc' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
                             <span>{m.name}</span>
                             {isUnassignedRow && (
@@ -953,15 +1124,17 @@ export const MechanicsView = () => {
                               </span>
                             )}
                           </div>
+                          {m.phone && m.phone !== '-' && (
+                            <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 400, marginTop: '2px' }}>
+                              {m.phone}
+                            </div>
+                          )}
                         </td>
-                        <td style={{ padding: '0.85rem 1rem', color: '#94a3b8' }}>
-                          {m.phone || '-'}
-                        </td>
-                        <td style={{ padding: '0.85rem 1rem', textAlign: 'center' }}>
+                        <td style={{ padding: '0.85rem 0.65rem', textAlign: 'center' }}>
                           <span style={{
                             background: 'rgba(250, 204, 21, 0.15)',
                             color: '#facc15',
-                            padding: '0.2rem 0.55rem',
+                            padding: '0.2rem 0.5rem',
                             borderRadius: '4px',
                             fontWeight: 700,
                             fontSize: '0.75rem',
@@ -969,20 +1142,31 @@ export const MechanicsView = () => {
                             {m.total_revenue > 0 ? Math.round((m.total_commission / m.total_revenue) * 100) : resolveCommissionRate(m.commission_rate)}%
                           </span>
                         </td>
-                        <td style={{ padding: '0.85rem 1rem', textAlign: 'center', fontWeight: 700, color: '#facc15' }}>
+                        <td style={{ padding: '0.85rem 0.65rem', textAlign: 'center', fontWeight: 700, color: '#facc15' }}>
                           {m.total_services}
                         </td>
-                        <td style={{ padding: '0.85rem 1rem', textAlign: 'right', fontWeight: 700, color: '#f8fafc', fontFamily: 'var(--font-mono)' }}>
+                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 700, color: '#f8fafc', fontFamily: 'var(--font-mono)' }}>
                           Rp {Number(m.total_revenue).toLocaleString('id-ID')}
                         </td>
-                        <td style={{ padding: '0.85rem 1rem', textAlign: 'right', fontWeight: 800, color: '#4ade80', fontFamily: 'var(--font-mono)' }}>
+                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 700, color: '#cbd5e1', fontFamily: 'var(--font-mono)' }}>
                           Rp {Number(m.total_commission).toLocaleString('id-ID')}
                         </td>
-                        <td style={{ padding: '0.85rem 1rem', textAlign: 'right', fontWeight: 700, color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
+                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 700, color: outstandingCb > 0 ? '#f87171' : '#64748b', fontFamily: 'var(--font-mono)' }}>
+                          Rp {outstandingCb.toLocaleString('id-ID')}
+                        </td>
+                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 800, color: '#4ade80', fontFamily: 'var(--font-mono)' }}>
+                          Rp {netPay.toLocaleString('id-ID')}
+                          {outstandingCb > Number(m.total_commission || 0) && (
+                            <div style={{ fontSize: '0.67rem', color: '#f87171', fontWeight: 600 }}>
+                              Kurang Rp {(outstandingCb - Number(m.total_commission || 0)).toLocaleString('id-ID')}
+                            </div>
+                          )}
+                        </td>
+                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 700, color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
                           Rp {Number(m.total_workshop_share || (m.total_revenue - m.total_commission)).toLocaleString('id-ID')}
                         </td>
-                        <td style={{ padding: '0.85rem 1rem', textAlign: 'center' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem' }}>
+                        <td style={{ padding: '0.85rem 0.9rem', textAlign: 'center' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem', flexWrap: 'nowrap' }}>
                             {m.jobs && m.jobs.length > 0 ? (
                               <button
                                 type="button"
@@ -991,17 +1175,18 @@ export const MechanicsView = () => {
                                   background: isUnassignedRow && isSuperAdmin ? 'rgba(245, 158, 11, 0.18)' : '#1e293b',
                                   border: isUnassignedRow && isSuperAdmin ? '1px solid rgba(245, 158, 11, 0.45)' : '1px solid #334155',
                                   color: isUnassignedRow && isSuperAdmin ? '#fbbf24' : '#f8fafc',
-                                  padding: '0.35rem 0.65rem',
+                                  padding: '0.35rem 0.6rem',
                                   borderRadius: '6px',
-                                  fontSize: '0.75rem',
+                                  fontSize: '0.73rem',
                                   fontWeight: 600,
                                   display: 'inline-flex',
                                   alignItems: 'center',
-                                  gap: '0.3rem',
+                                  gap: '0.28rem',
                                   cursor: 'pointer',
+                                  whiteSpace: 'nowrap',
                                 }}
                               >
-                                <IoEyeOutline size={14} /> {isUnassignedRow && isSuperAdmin ? `Atur Mekanik (${m.jobs.length})` : `Detail (${m.jobs.length})`}
+                                <IoEyeOutline size={14} /> {isUnassignedRow && isSuperAdmin ? `Atur (${m.jobs.length})` : `Detail (${m.jobs.length})`}
                               </button>
                             ) : (
                               <button
@@ -1011,17 +1196,41 @@ export const MechanicsView = () => {
                                   background: '#1e293b',
                                   border: '1px solid #334155',
                                   color: '#9333ea',
-                                  padding: '0.35rem 0.65rem',
+                                  padding: '0.35rem 0.6rem',
                                   borderRadius: '6px',
-                                  fontSize: '0.75rem',
+                                  fontSize: '0.73rem',
                                   fontWeight: 600,
                                   display: 'inline-flex',
                                   alignItems: 'center',
-                                  gap: '0.3rem',
+                                  gap: '0.28rem',
                                   cursor: 'pointer',
+                                  whiteSpace: 'nowrap',
                                 }}
                               >
                                 + Input Jasa
+                              </button>
+                            )}
+                            {isSuperAdmin && !isUnassignedRow && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenCashbonModal(m.name, outstandingCb > 0 ? 'BAYAR' : 'PINJAM', outstandingCb > 0 ? Math.min(outstandingCb, Number(m.total_commission || 0)) || outstandingCb : 0, outstandingCb > 0 ? `Potong gaji (${recapData?.period_label || ''})` : '')}
+                                style={{
+                                  background: outstandingCb > 0 ? 'rgba(239, 68, 68, 0.14)' : 'rgba(250, 204, 21, 0.12)',
+                                  border: outstandingCb > 0 ? '1px solid rgba(239, 68, 68, 0.35)' : '1px solid rgba(250, 204, 21, 0.3)',
+                                  color: outstandingCb > 0 ? '#f87171' : '#facc15',
+                                  padding: '0.35rem 0.55rem',
+                                  borderRadius: '6px',
+                                  fontSize: '0.73rem',
+                                  fontWeight: 600,
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.28rem',
+                                  cursor: 'pointer',
+                                  whiteSpace: 'nowrap',
+                                }}
+                                title={outstandingCb > 0 ? 'Bayar / potong cashbon mekanik' : 'Catat cashbon baru untuk mekanik ini'}
+                              >
+                                <IoWalletOutline size={14} /> Cashbon
                               </button>
                             )}
                             {m.jobs && m.jobs.length > 0 && !isUnassignedRow && (
@@ -1032,14 +1241,15 @@ export const MechanicsView = () => {
                                   background: 'rgba(56, 189, 248, 0.15)',
                                   border: '1px solid rgba(56, 189, 248, 0.35)',
                                   color: '#38bdf8',
-                                  padding: '0.35rem 0.65rem',
+                                  padding: '0.35rem 0.6rem',
                                   borderRadius: '6px',
-                                  fontSize: '0.75rem',
+                                  fontSize: '0.73rem',
                                   fontWeight: 600,
                                   display: 'inline-flex',
                                   alignItems: 'center',
-                                  gap: '0.3rem',
+                                  gap: '0.28rem',
                                   cursor: 'pointer',
+                                  whiteSpace: 'nowrap',
                                 }}
                                 title="Cetak Slip Gaji & Rekap Komisi Mekanik"
                               >
@@ -1055,6 +1265,343 @@ export const MechanicsView = () => {
                 </table>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* SUB-TAB 2: CASHBON MEKANIK (UTANG KE BOS) */}
+      {/* ======================================================== */}
+      {activeSubTab === 'cashbon' && (
+        <div>
+          {/* Header Action Cashbon */}
+          <div style={{
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-color)',
+            borderRadius: '12px',
+            padding: '1rem 1.25rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '1rem',
+            marginBottom: '1.25rem',
+          }}>
+            <div>
+              <div style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 600 }}>
+                Total Sisa Utang Cashbon Seluruh Mekanik
+              </div>
+              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: Number(cashbonData?.total_outstanding || 0) > 0 ? '#f87171' : '#4ade80', fontFamily: 'var(--font-mono)' }}>
+                Rp {Number(cashbonData?.total_outstanding || 0).toLocaleString('id-ID')}
+              </div>
+            </div>
+
+            {isSuperAdmin ? (
+              <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => handleOpenCashbonModal('', 'PINJAM', 0, '')}
+                  style={{
+                    background: 'linear-gradient(135deg, #dc2626, #b91c1c)',
+                    color: '#fff',
+                    border: 'none',
+                    padding: '0.6rem 1.1rem',
+                    borderRadius: '8px',
+                    fontSize: '0.84rem',
+                    fontWeight: 700,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 12px rgba(220, 38, 38, 0.35)',
+                  }}
+                >
+                  <IoAddCircleOutline size={18} /> + Catat Pinjam Cashbon
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenCashbonModal('', 'BAYAR', 0, 'Cicil / potong gaji cashbon')}
+                  style={{
+                    background: 'rgba(34, 197, 94, 0.16)',
+                    border: '1px solid rgba(34, 197, 94, 0.4)',
+                    color: '#4ade80',
+                    padding: '0.6rem 1.1rem',
+                    borderRadius: '8px',
+                    fontSize: '0.84rem',
+                    fontWeight: 700,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <IoCheckmarkDoneCircleOutline size={18} /> + Catat Bayar / Potong Gaji
+                </button>
+              </div>
+            ) : (
+              <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+                Pencatatan & pelunasan cashbon khusus akun Owner / Admin
+              </span>
+            )}
+          </div>
+
+          {/* Ringkasan Saldo Cashbon per Mekanik */}
+          <div style={{
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-color)',
+            borderRadius: '12px',
+            overflow: 'hidden',
+            marginBottom: '1.5rem',
+          }}>
+            <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 800, margin: 0, color: '#f8fafc' }}>
+                Saldo Cashbon per Mekanik
+              </h3>
+              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+                Otomatis memotong gaji bersih di Slip Gaji
+              </span>
+            </div>
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
+                <thead>
+                  <tr style={{ background: '#0b1120', borderBottom: '1px solid var(--border-color)', color: '#94a3b8', fontSize: '0.74rem', textTransform: 'uppercase' }}>
+                    <th style={{ padding: '0.8rem 1rem' }}>Mekanik</th>
+                    <th style={{ padding: '0.8rem 1rem', textAlign: 'right' }}>Total Pinjam (Rp)</th>
+                    <th style={{ padding: '0.8rem 1rem', textAlign: 'right' }}>Total Dibayar / Potong (Rp)</th>
+                    <th style={{ padding: '0.8rem 1rem', textAlign: 'right' }}>Sisa Utang Cashbon (Rp)</th>
+                    <th style={{ padding: '0.8rem 1rem', textAlign: 'center' }}>Status</th>
+                    <th style={{ padding: '0.8rem 1rem', textAlign: 'center' }}>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(cashbonData?.summary || []).map((s, idx) => {
+                    const hasDebt = Number(s.outstanding_cashbon || 0) > 0;
+                    const recapMech = recapData?.mechanics?.find(
+                      (rm) => rm.name.toLowerCase().trim() === s.mechanic_name.toLowerCase().trim()
+                    );
+                    const currentComm = Number(recapMech?.total_commission || 0);
+                    return (
+                      <tr key={idx} style={{ borderBottom: '1px solid #1e293b' }}>
+                        <td style={{ padding: '0.8rem 1rem', fontWeight: 700, color: '#f8fafc' }}>
+                          {s.mechanic_name}
+                        </td>
+                        <td style={{ padding: '0.8rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)', color: '#cbd5e1' }}>
+                          Rp {Number(s.total_borrowed || 0).toLocaleString('id-ID')}
+                        </td>
+                        <td style={{ padding: '0.8rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)', color: '#38bdf8' }}>
+                          Rp {Number(s.total_paid || 0).toLocaleString('id-ID')}
+                        </td>
+                        <td style={{ padding: '0.8rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 800, color: hasDebt ? '#f87171' : '#4ade80' }}>
+                          Rp {Number(s.outstanding_cashbon || 0).toLocaleString('id-ID')}
+                        </td>
+                        <td style={{ padding: '0.8rem 1rem', textAlign: 'center' }}>
+                          <span style={{
+                            padding: '0.2rem 0.6rem',
+                            borderRadius: '999px',
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            background: hasDebt ? 'rgba(239, 68, 68, 0.16)' : 'rgba(74, 222, 128, 0.15)',
+                            color: hasDebt ? '#f87171' : '#4ade80',
+                          }}>
+                            {hasDebt ? 'Punya Utang' : 'Lunas / Bersih'}
+                          </span>
+                        </td>
+                        <td style={{ padding: '0.8rem 1rem', textAlign: 'center' }}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+                            {isSuperAdmin && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenCashbonModal(s.mechanic_name, 'PINJAM', 0, '')}
+                                style={{
+                                  background: 'rgba(250, 204, 21, 0.12)',
+                                  border: '1px solid rgba(250, 204, 21, 0.35)',
+                                  color: '#facc15',
+                                  padding: '0.3rem 0.55rem',
+                                  borderRadius: '6px',
+                                  fontSize: '0.72rem',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                + Pinjam
+                              </button>
+                            )}
+                            {isSuperAdmin && hasDebt && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleOpenCashbonModal(
+                                    s.mechanic_name,
+                                    'BAYAR',
+                                    currentComm > 0 ? Math.min(s.outstanding_cashbon, currentComm) : s.outstanding_cashbon,
+                                    currentComm > 0
+                                      ? `Potong gaji (${recapData?.period_label || 'gajian'})`
+                                      : 'Pelunasan cashbon tunai'
+                                  )
+                                }
+                                style={{
+                                  background: 'rgba(34, 197, 94, 0.15)',
+                                  border: '1px solid rgba(34, 197, 94, 0.35)',
+                                  color: '#4ade80',
+                                  padding: '0.3rem 0.55rem',
+                                  borderRadius: '6px',
+                                  fontSize: '0.72rem',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                Bayar / Potong
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setCashbonFilterMechanic(s.mechanic_name)}
+                              style={{
+                                background: '#1e293b',
+                                border: '1px solid #334155',
+                                color: '#cbd5e1',
+                                padding: '0.3rem 0.55rem',
+                                borderRadius: '6px',
+                                fontSize: '0.72rem',
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Riwayat
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Riwayat Transaksi Cashbon */}
+          <div style={{
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-color)',
+            borderRadius: '12px',
+            overflow: 'hidden',
+          }}>
+            <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 800, margin: 0, color: '#f8fafc' }}>
+                Riwayat Pinjam & Pembayaran Cashbon
+              </h3>
+              <select
+                value={cashbonFilterMechanic}
+                onChange={(e) => setCashbonFilterMechanic(e.target.value)}
+                style={{
+                  background: '#0f172a',
+                  border: '1px solid #334155',
+                  borderRadius: '8px',
+                  padding: '0.4rem 0.75rem',
+                  color: '#f8fafc',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                }}
+              >
+                <option value="ALL">Semua Mekanik</option>
+                {mechanics.map((m) => (
+                  <option key={m.id} value={m.name}>{m.name}</option>
+                ))}
+              </select>
+            </div>
+
+            {loadingCashbons ? (
+              <div style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>
+                Memuat riwayat cashbon...
+              </div>
+            ) : (() => {
+              const filteredRecords = (cashbonData?.records || []).filter((r) =>
+                cashbonFilterMechanic === 'ALL'
+                  ? true
+                  : String(r.mechanic_name || '').toLowerCase() === cashbonFilterMechanic.toLowerCase()
+              );
+              if (filteredRecords.length === 0) {
+                return (
+                  <div style={{ padding: '2.25rem', textAlign: 'center', color: '#64748b' }}>
+                    Belum ada catatan cashbon {cashbonFilterMechanic !== 'ALL' ? `untuk ${cashbonFilterMechanic}` : ''}.
+                  </div>
+                );
+              }
+              return (
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.83rem' }}>
+                    <thead>
+                      <tr style={{ background: '#0b1120', borderBottom: '1px solid var(--border-color)', color: '#94a3b8', fontSize: '0.73rem', textTransform: 'uppercase' }}>
+                        <th style={{ padding: '0.75rem 1rem' }}>Tanggal</th>
+                        <th style={{ padding: '0.75rem 1rem' }}>Mekanik</th>
+                        <th style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>Jenis</th>
+                        <th style={{ padding: '0.75rem 1rem', textAlign: 'right' }}>Nominal (Rp)</th>
+                        <th style={{ padding: '0.75rem 1rem' }}>Keterangan</th>
+                        <th style={{ padding: '0.75rem 1rem' }}>Dicatat Oleh</th>
+                        {isSuperAdmin && <th style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>Aksi</th>}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredRecords.map((rec) => {
+                        const isPay = rec.type === 'BAYAR';
+                        return (
+                          <tr key={rec.id} style={{ borderBottom: '1px solid #1e293b' }}>
+                            <td style={{ padding: '0.75rem 1rem', fontFamily: 'var(--font-mono)', color: '#cbd5e1' }}>
+                              {rec.date}
+                            </td>
+                            <td style={{ padding: '0.75rem 1rem', fontWeight: 700, color: '#f8fafc' }}>
+                              {rec.mechanic_name}
+                            </td>
+                            <td style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>
+                              <span style={{
+                                padding: '0.2rem 0.55rem',
+                                borderRadius: '4px',
+                                fontSize: '0.7rem',
+                                fontWeight: 800,
+                                background: isPay ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.16)',
+                                color: isPay ? '#4ade80' : '#f87171',
+                              }}>
+                                {isPay ? 'BAYAR / POTONG' : 'PINJAM'}
+                              </span>
+                            </td>
+                            <td style={{ padding: '0.75rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 800, color: isPay ? '#4ade80' : '#f87171' }}>
+                              {isPay ? '-' : '+'} Rp {Number(rec.amount || 0).toLocaleString('id-ID')}
+                            </td>
+                            <td style={{ padding: '0.75rem 1rem', color: '#cbd5e1' }}>
+                              {rec.notes || '-'}
+                            </td>
+                            <td style={{ padding: '0.75rem 1rem', color: '#94a3b8', fontSize: '0.78rem' }}>
+                              {rec.created_by || 'Owner'}
+                            </td>
+                            {isSuperAdmin && (
+                              <td style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteCashbon(rec)}
+                                  style={{
+                                    background: 'rgba(239, 68, 68, 0.12)',
+                                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                                    color: '#f87171',
+                                    borderRadius: '6px',
+                                    padding: '4px 7px',
+                                    cursor: 'pointer',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                  }}
+                                  title="Hapus catatan cashbon ini"
+                                >
+                                  <IoTrashOutline size={13} />
+                                </button>
+                              </td>
+                            )}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}
@@ -2011,6 +2558,325 @@ export const MechanicsView = () => {
           </div>
         </div>
       )}
+
+      {/* MODAL CATAT / BAYAR CASHBON MEKANIK (KHUSUS ADMIN / OWNER) */}
+      {showCashbonModal && isSuperAdmin && (() => {
+        const selectedSummary = (cashbonData?.summary || []).find(
+          (s) => s.mechanic_name.toLowerCase().trim() === cashbonForm.mechanic_name.toLowerCase().trim()
+        );
+        const currentDebt = Number(selectedSummary?.outstanding_cashbon || 0);
+        const recapMech = recapData?.mechanics?.find(
+          (rm) => rm.name.toLowerCase().trim() === cashbonForm.mechanic_name.toLowerCase().trim()
+        );
+        const activeComm = Number(recapMech?.total_commission || 0);
+        const isPay = cashbonForm.type === 'BAYAR';
+        const amt = Number(cashbonForm.amount) || 0;
+        const projectedDebt = isPay ? Math.max(0, currentDebt - amt) : currentDebt + amt;
+
+        return (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(5, 8, 15, 0.88)',
+            zIndex: 10000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem',
+          }}>
+            <div style={{
+              background: '#0f172a',
+              border: '1px solid #334155',
+              borderRadius: '16px',
+              width: '100%',
+              maxWidth: '470px',
+              padding: '1.5rem',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.6)',
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                  <div style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '8px',
+                    background: isPay ? 'rgba(34, 197, 94, 0.16)' : 'rgba(239, 68, 68, 0.16)',
+                    border: isPay ? '1px solid rgba(34, 197, 94, 0.35)' : '1px solid rgba(239, 68, 68, 0.35)',
+                    color: isPay ? '#4ade80' : '#f87171',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}>
+                    <IoWalletOutline size={18} />
+                  </div>
+                  <div>
+                    <h3 style={{ fontSize: '1.02rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+                      {isPay ? 'Bayar / Potong Gaji Cashbon' : 'Catat Cashbon (Pinjam Uang)'}
+                    </h3>
+                    <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                      Buku utang pinjaman mekanik ke bos
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowCashbonModal(false)}
+                  style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
+                >
+                  <IoCloseOutline size={22} />
+                </button>
+              </div>
+
+              {/* Pilihan Jenis Transaksi */}
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '0.5rem',
+                marginBottom: '1rem',
+              }}>
+                <button
+                  type="button"
+                  onClick={() => setCashbonForm((prev) => ({ ...prev, type: 'PINJAM' }))}
+                  style={{
+                    padding: '0.55rem',
+                    borderRadius: '8px',
+                    border: !isPay ? '1px solid #ef4444' : '1px solid #334155',
+                    background: !isPay ? 'rgba(239, 68, 68, 0.18)' : '#0b1120',
+                    color: !isPay ? '#fca5a5' : '#94a3b8',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Pinjam Uang (Cashbon)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCashbonForm((prev) => ({ ...prev, type: 'BAYAR' }))}
+                  style={{
+                    padding: '0.55rem',
+                    borderRadius: '8px',
+                    border: isPay ? '1px solid #22c55e' : '1px solid #334155',
+                    background: isPay ? 'rgba(34, 197, 94, 0.18)' : '#0b1120',
+                    color: isPay ? '#86efac' : '#94a3b8',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Bayar / Potong Gaji
+                </button>
+              </div>
+
+              {cashbonError && (
+                <div style={{
+                  background: 'rgba(239, 68, 68, 0.15)',
+                  border: '1px solid #ef4444',
+                  color: '#f87171',
+                  padding: '0.65rem',
+                  borderRadius: '6px',
+                  fontSize: '0.8rem',
+                  marginBottom: '1rem',
+                }}>
+                  {cashbonError}
+                </div>
+              )}
+
+              <form onSubmit={handleSubmitCashbon}>
+                <div className="form-group" style={{ marginBottom: '0.9rem' }}>
+                  <label className="form-label">Pilih Mekanik <span style={{ color: '#ef4444' }}>*</span></label>
+                  <select
+                    className="form-input"
+                    value={cashbonForm.mechanic_name}
+                    onChange={(e) => setCashbonForm((prev) => ({ ...prev, mechanic_name: e.target.value }))}
+                    required
+                  >
+                    <option value="">-- Pilih Mekanik --</option>
+                    {mechanics.map((m) => {
+                      const s = (cashbonData?.summary || []).find(
+                        (item) => item.mechanic_name.toLowerCase().trim() === m.name.toLowerCase().trim()
+                      );
+                      const debt = Number(s?.outstanding_cashbon || 0);
+                      return (
+                        <option key={m.id} value={m.name}>
+                          {m.name}{debt > 0 ? ` (Utang: Rp ${debt.toLocaleString('id-ID')})` : ''}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+
+                {/* Info Sisa Utang & Tombol Cepat */}
+                {cashbonForm.mechanic_name && (
+                  <div style={{
+                    background: '#0b1120',
+                    border: '1px solid #1e293b',
+                    borderRadius: '8px',
+                    padding: '0.65rem 0.85rem',
+                    marginBottom: '0.9rem',
+                    fontSize: '0.78rem',
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: isPay && currentDebt > 0 ? '0.5rem' : 0 }}>
+                      <span style={{ color: '#94a3b8' }}>Sisa Utang Saat Ini:</span>
+                      <strong style={{ color: currentDebt > 0 ? '#f87171' : '#4ade80', fontFamily: 'var(--font-mono)' }}>
+                        Rp {currentDebt.toLocaleString('id-ID')}
+                      </strong>
+                    </div>
+                    {isPay && currentDebt > 0 && (
+                      <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCashbonForm((prev) => ({
+                              ...prev,
+                              amount: currentDebt,
+                              notes: prev.notes || 'Pelunasan cashbon',
+                            }))
+                          }
+                          style={{
+                            background: 'rgba(34, 197, 94, 0.14)',
+                            border: '1px solid rgba(34, 197, 94, 0.35)',
+                            color: '#4ade80',
+                            borderRadius: '6px',
+                            padding: '3px 8px',
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Lunasi Semua (Rp {currentDebt.toLocaleString('id-ID')})
+                        </button>
+                        {activeComm > 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCashbonForm((prev) => ({
+                                ...prev,
+                                amount: Math.min(currentDebt, activeComm),
+                                notes: `Potong gaji (${recapData?.period_label || 'gajian'})`,
+                              }))
+                            }
+                            style={{
+                              background: 'rgba(56, 189, 248, 0.14)',
+                              border: '1px solid rgba(56, 189, 248, 0.35)',
+                              color: '#38bdf8',
+                              borderRadius: '6px',
+                              padding: '3px 8px',
+                              fontSize: '0.72rem',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Potong Gaji (Rp {Math.min(currentDebt, activeComm).toLocaleString('id-ID')})
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.9rem' }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Nominal (Rp) <span style={{ color: '#ef4444' }}>*</span></label>
+                    <div style={{ position: 'relative' }}>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        className="form-input"
+                        style={{ paddingLeft: '28px', fontFamily: 'var(--font-mono)' }}
+                        placeholder="0"
+                        value={cashbonForm.amount ? formatRupiahInput(cashbonForm.amount) : ''}
+                        onChange={(e) => setCashbonForm((prev) => ({ ...prev, amount: parseRupiahInput(e.target.value) }))}
+                        required
+                      />
+                      <span style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', fontSize: '0.75rem', color: '#60a5fa', fontWeight: 700, pointerEvents: 'none' }}>
+                        Rp
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label className="form-label">Tanggal</label>
+                    <input
+                      type="date"
+                      className="form-input"
+                      value={cashbonForm.date}
+                      onChange={(e) => setCashbonForm((prev) => ({ ...prev, date: e.target.value }))}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group" style={{ marginBottom: '1rem' }}>
+                  <label className="form-label">Keterangan (Opsional)</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder={isPay ? 'Contoh: Potong gaji Sabtu 26 Des / Cicil tunai' : 'Contoh: Pinjam uang keperluan keluarga'}
+                    value={cashbonForm.notes}
+                    onChange={(e) => setCashbonForm((prev) => ({ ...prev, notes: e.target.value }))}
+                  />
+                </div>
+
+                {amt > 0 && cashbonForm.mechanic_name && (
+                  <div style={{
+                    marginBottom: '1rem',
+                    padding: '0.65rem 0.85rem',
+                    background: 'rgba(56, 189, 248, 0.08)',
+                    border: '1px solid rgba(56, 189, 248, 0.25)',
+                    borderRadius: '8px',
+                    fontSize: '0.78rem',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                  }}>
+                    <span style={{ color: '#94a3b8' }}>Sisa Utang Setelah Disimpan:</span>
+                    <strong style={{ color: projectedDebt > 0 ? '#f87171' : '#4ade80', fontFamily: 'var(--font-mono)' }}>
+                      Rp {projectedDebt.toLocaleString('id-ID')}
+                    </strong>
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <button
+                    type="submit"
+                    disabled={cashbonLoading}
+                    style={{
+                      flex: 1,
+                      padding: '0.72rem',
+                      background: isPay ? '#16a34a' : '#dc2626',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: '8px',
+                      fontWeight: 700,
+                      fontSize: '0.85rem',
+                      cursor: cashbonLoading ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    {cashbonLoading ? 'Menyimpan...' : isPay ? 'Simpan Pembayaran Cashbon' : 'Simpan Pinjaman Cashbon'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowCashbonModal(false)}
+                    style={{
+                      padding: '0.72rem 1rem',
+                      background: '#1e293b',
+                      color: '#94a3b8',
+                      border: '1px solid #334155',
+                      borderRadius: '8px',
+                      fontSize: '0.82rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Batal
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };
