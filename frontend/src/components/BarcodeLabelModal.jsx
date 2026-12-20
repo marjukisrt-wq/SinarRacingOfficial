@@ -53,8 +53,8 @@ export const BarcodeLabelModal = ({ isOpen, onClose, product }) => {
       left: 0,
       right: 0,
       bottom: 0,
-      background: 'rgba(5, 8, 15, 0.85)',
-      backdropFilter: 'blur(6px)',
+      background: 'rgba(15, 23, 42, 0.45)',
+      backdropFilter: 'blur(4px)',
       zIndex: 9999,
       display: 'flex',
       alignItems: 'center',
@@ -62,13 +62,13 @@ export const BarcodeLabelModal = ({ isOpen, onClose, product }) => {
       padding: '1rem',
     }}>
       <div style={{
-        background: '#0f172a',
-        border: '1px solid #334155',
+        background: '#ffffff',
+        border: '1px solid #cbd5e1',
         borderRadius: '16px',
         width: '100%',
         maxWidth: '440px',
         padding: '1.5rem',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)',
+        boxShadow: '0 20px 35px rgba(15, 23, 42, 0.18)',
       }}>
         {/* Header Modal */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
@@ -85,19 +85,19 @@ export const BarcodeLabelModal = ({ isOpen, onClose, product }) => {
             }}>
               <IoBarcodeOutline size={20} />
             </div>
-            <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
               Cetak Label Barcode Part
             </h3>
           </div>
           <button
             onClick={onClose}
             style={{
-              background: '#1e293b',
-              border: 'none',
+              background: '#f1f5f9',
+              border: '1px solid #cbd5e1',
               borderRadius: '6px',
               width: '28px',
               height: '28px',
-              color: '#94a3b8',
+              color: '#475569',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -179,7 +179,7 @@ export const BarcodeLabelModal = ({ isOpen, onClose, product }) => {
         </div>
 
         {/* Informasi Ukuran */}
-        <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: '0 0 1rem 0', textAlign: 'center' }}>
+        <p style={{ fontSize: '0.75rem', color: '#64748b', margin: '0 0 1rem 0', textAlign: 'center' }}>
           Format standar stiker thermal label (50x30 mm / 58 mm). Tempelkan pada bungkus atau kemasan sparepart di etalase/rak.
         </p>
 
@@ -211,9 +211,9 @@ export const BarcodeLabelModal = ({ isOpen, onClose, product }) => {
             onClick={onClose}
             style={{
               padding: '0.75rem 1rem',
-              background: '#1e293b',
-              color: '#94a3b8',
-              border: '1px solid #334155',
+              background: '#f1f5f9',
+              color: '#475569',
+              border: '1px solid #cbd5e1',
               borderRadius: '8px',
               fontWeight: 600,
               fontSize: '0.82rem',

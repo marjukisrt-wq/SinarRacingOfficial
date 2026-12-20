@@ -557,8 +557,8 @@ export const BarcodeScannerModal = ({
       left: 0,
       right: 0,
       bottom: 0,
-      background: 'rgba(5, 8, 15, 0.88)',
-      backdropFilter: 'blur(8px)',
+      background: 'rgba(15, 23, 42, 0.45)',
+      backdropFilter: 'blur(4px)',
       zIndex: 9999,
       display: 'flex',
       alignItems: 'center',
@@ -566,25 +566,25 @@ export const BarcodeScannerModal = ({
       padding: '1rem',
     }}>
       <div style={{
-        background: '#0f172a',
-        border: '1px solid #334155',
+        background: '#ffffff',
+        border: '1px solid #cbd5e1',
         borderRadius: '18px',
         width: '100%',
         maxWidth: '520px',
         maxHeight: '92vh',
         overflowY: 'auto',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)',
+        boxShadow: '0 20px 35px rgba(15, 23, 42, 0.18)',
         display: 'flex',
         flexDirection: 'column',
       }}>
         {/* Header Modal */}
         <div style={{
           padding: '1rem 1.25rem',
-          borderBottom: '1px solid #1e293b',
+          borderBottom: '1px solid #e2e8f0',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: 'rgba(15, 23, 42, 0.95)',
+          background: '#ffffff',
           position: 'sticky',
           top: 0,
           zIndex: 10,
@@ -603,10 +603,10 @@ export const BarcodeScannerModal = ({
               <IoBarcodeOutline size={22} />
             </div>
             <div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
                 {mode === 'CAPTURE_CODE' ? 'Foto / Scan Barcode Kemasan' : (mode === 'CHECK_PRICE' ? 'Cek Harga Sparepart' : 'Scan Barcode ke Kasir')}
               </h3>
-              <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: 0 }}>
+              <p style={{ fontSize: '0.75rem', color: '#64748b', margin: 0 }}>
                 {mode === 'CAPTURE_CODE' ? 'Arahkan kamera ke barcode bungkus sparepart' : (mode === 'CHECK_PRICE' ? 'Arahkan kamera ke barcode part motor' : 'Scan barang untuk langsung masuk keranjang kasir')}
               </p>
             </div>
@@ -614,15 +614,15 @@ export const BarcodeScannerModal = ({
           <button
             onClick={onClose}
             style={{
-              background: '#1e293b',
-              border: 'none',
+              background: '#f1f5f9',
+              border: '1px solid #cbd5e1',
               borderRadius: '8px',
               width: '32px',
               height: '32px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#94a3b8',
+              color: '#475569',
               cursor: 'pointer',
             }}
           >
@@ -722,7 +722,7 @@ export const BarcodeScannerModal = ({
         </div>
 
         {/* Input Manual / Barcode Gun USB */}
-        <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid #1e293b', background: '#0b1120' }}>
+        <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc' }}>
           <form onSubmit={handleManualSubmit} style={{ display: 'flex', gap: '0.5rem' }}>
             <div style={{ position: 'relative', flex: 1 }}>
               <IoSearchOutline style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
@@ -734,10 +734,10 @@ export const BarcodeScannerModal = ({
                 style={{
                   width: '100%',
                   padding: '0.65rem 0.75rem 0.65rem 2.2rem',
-                  background: '#1e293b',
-                  border: '1px solid #334155',
+                  background: '#ffffff',
+                  border: '1px solid #cbd5e1',
                   borderRadius: '8px',
-                  color: '#f8fafc',
+                  color: '#0f172a',
                   fontSize: '0.85rem',
                   outline: 'none',
                 }}
@@ -764,9 +764,9 @@ export const BarcodeScannerModal = ({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               style={{
-                background: '#1e293b',
-                color: '#38bdf8',
-                border: '1px solid #334155',
+                background: '#eff6ff',
+                color: '#0284c7',
+                border: '1px solid #bae6fd',
                 padding: '0.65rem 0.85rem',
                 borderRadius: '8px',
                 fontSize: '0.82rem',
@@ -794,15 +794,15 @@ export const BarcodeScannerModal = ({
           {/* Kotak Petunjuk Khusus Sparepart Yamaha / Honda */}
           <div style={{
             marginTop: '0.65rem',
-            background: 'rgba(30, 41, 59, 0.7)',
-            border: '1px dashed #334155',
+            background: '#fffbeb',
+            border: '1px dashed #fcd34d',
             borderRadius: '6px',
             padding: '0.5rem 0.75rem',
             fontSize: '0.73rem',
-            color: '#94a3b8',
+            color: '#475569',
             lineHeight: 1.45,
           }}>
-            <strong style={{ color: '#facc15', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+            <strong style={{ color: '#b45309', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
               <IoBarcodeOutline size={14} /> Solusi Barcode Yamaha / Honda:
             </strong>{' '}
             Barcode resmi motor (Code 39) memang tidak mencetak angka di bawah garis barcode. Nomor part dicetak di <strong>kanan atas label</strong> (contoh: <code>3C1-H2100-30</code> atau <code>1S7-E2111-00</code>). Kamera otomatis membaca garis barcode, atau Anda bisa langsung ketik nomor part di kolom atas lalu klik <strong>Pakai Kode</strong>.
@@ -817,9 +817,9 @@ export const BarcodeScannerModal = ({
                   type="button"
                   onClick={() => handleBarcodeFound(p.sku || p.name)}
                   style={{
-                    background: '#1e293b',
-                    color: '#cbd5e1',
-                    border: '1px solid #334155',
+                    background: '#ffffff',
+                    color: '#334155',
+                    border: '1px solid #cbd5e1',
                     borderRadius: '4px',
                     padding: '2px 8px',
                     fontSize: '0.72rem',
@@ -838,7 +838,7 @@ export const BarcodeScannerModal = ({
         <div style={{ padding: '1.25rem', flex: 1 }}>
           {scannedResult ? (
             <div style={{
-              background: 'linear-gradient(135deg, rgba(220, 38, 38, 0.1), rgba(15, 23, 42, 0.9))',
+              background: 'linear-gradient(135deg, #fef2f2, #ffffff)',
               border: '1px solid #ef4444',
               borderRadius: '12px',
               padding: '1.25rem',
@@ -851,8 +851,8 @@ export const BarcodeScannerModal = ({
                   fontSize: '0.72rem',
                   fontWeight: 700,
                   textTransform: 'uppercase',
-                  background: 'rgba(239, 68, 68, 0.2)',
-                  color: '#f87171',
+                  background: '#fee2e2',
+                  color: '#dc2626',
                   padding: '0.2rem 0.55rem',
                   borderRadius: '4px',
                 }}>
@@ -860,7 +860,7 @@ export const BarcodeScannerModal = ({
                 </span>
                 <span style={{
                   fontSize: '0.78rem',
-                  color: Number(scannedResult.stock) > 0 ? '#4ade80' : '#f87171',
+                  color: Number(scannedResult.stock) > 0 ? '#15803d' : '#dc2626',
                   fontWeight: 700,
                 }}>
                   {scannedResult.is_service ? 'Jasa Servis' : `Stok: ${scannedResult.stock} ${scannedResult.unit || 'pcs'}`}
@@ -868,38 +868,38 @@ export const BarcodeScannerModal = ({
               </div>
 
               <div>
-                <h4 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#f8fafc', margin: '0 0 0.25rem 0' }}>
+                <h4 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: '0 0 0.25rem 0' }}>
                   {scannedResult.name}
                 </h4>
                 {scannedResult.sku && (
-                  <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: '0 0 0.2rem 0' }}>
-                    Kode Part / SKU: <strong style={{ color: '#facc15' }}>{scannedResult.sku}</strong>
+                  <p style={{ fontSize: '0.8rem', color: '#475569', margin: '0 0 0.2rem 0' }}>
+                    Kode Part / SKU: <strong style={{ color: '#b45309' }}>{scannedResult.sku}</strong>
                   </p>
                 )}
                 {scannedResult.motor_compatibility && (
-                  <p style={{ fontSize: '0.8rem', color: '#cbd5e1', margin: 0 }}>
-                    Cocok: <span style={{ color: '#facc15' }}>{scannedResult.motor_compatibility}</span>
+                  <p style={{ fontSize: '0.8rem', color: '#475569', margin: 0 }}>
+                    Cocok: <span style={{ color: '#b45309', fontWeight: 600 }}>{scannedResult.motor_compatibility}</span>
                   </p>
                 )}
                 {scannedResult.rack_location && (
-                  <p style={{ fontSize: '0.78rem', color: '#94a3b8', margin: '0.2rem 0 0 0' }}>
-                    Lokasi Rak: <strong style={{ color: '#f8fafc' }}>{scannedResult.rack_location}</strong>
+                  <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0.2rem 0 0 0' }}>
+                    Lokasi Rak: <strong style={{ color: '#0f172a' }}>{scannedResult.rack_location}</strong>
                   </p>
                 )}
               </div>
 
               {/* Harga Jual Besar */}
               <div style={{
-                background: '#090d16',
-                border: '1px dashed rgba(250, 204, 21, 0.35)',
+                background: '#fffbeb',
+                border: '1px dashed #f59e0b',
                 borderRadius: '8px',
                 padding: '0.75rem 1rem',
                 display: 'flex',
                 alignItems: 'baseline',
                 justifyContent: 'space-between',
               }}>
-                <span style={{ fontSize: '0.8rem', color: '#94a3b8', fontWeight: 600 }}>Harga Jual Konsumen</span>
-                <span style={{ fontSize: '1.45rem', fontWeight: 900, color: '#facc15', fontFamily: 'var(--font-mono)' }}>
+                <span style={{ fontSize: '0.8rem', color: '#475569', fontWeight: 600 }}>Harga Jual Konsumen</span>
+                <span style={{ fontSize: '1.45rem', fontWeight: 900, color: '#b45309', fontFamily: 'var(--font-mono)' }}>
                   Rp {Number(scannedResult.selling_price).toLocaleString('id-ID')}
                 </span>
               </div>
@@ -940,9 +940,9 @@ export const BarcodeScannerModal = ({
                   onClick={() => setScannedResult(null)}
                   style={{
                     padding: '0.75rem 1rem',
-                    background: '#1e293b',
-                    color: '#94a3b8',
-                    border: '1px solid #334155',
+                    background: '#f1f5f9',
+                    color: '#475569',
+                    border: '1px solid #cbd5e1',
                     borderRadius: '8px',
                     fontWeight: 600,
                     fontSize: '0.82rem',
@@ -955,15 +955,15 @@ export const BarcodeScannerModal = ({
             </div>
           ) : notFoundBarcode ? (
             <div style={{
-              background: 'rgba(239, 68, 68, 0.1)',
+              background: '#fef2f2',
               border: '1px dashed #ef4444',
               borderRadius: '12px',
               padding: '1.25rem',
               textAlign: 'center',
             }}>
-              <IoAlertCircleOutline size={36} style={{ color: '#f87171', marginBottom: '0.5rem' }} />
-              <h5 style={{ color: '#f87171', fontSize: '0.95rem', margin: '0 0 0.35rem 0' }}>Barang Tidak Ditemukan</h5>
-              <p style={{ fontSize: '0.8rem', color: '#cbd5e1', margin: 0 }}>
+              <IoAlertCircleOutline size={36} style={{ color: '#dc2626', marginBottom: '0.5rem' }} />
+              <h5 style={{ color: '#dc2626', fontSize: '0.95rem', margin: '0 0 0.35rem 0' }}>Barang Tidak Ditemukan</h5>
+              <p style={{ fontSize: '0.8rem', color: '#475569', margin: 0 }}>
                 Barcode <strong>"{notFoundBarcode}"</strong> belum terdaftar di data stok Sinar Racing.
               </p>
               <button
@@ -971,9 +971,9 @@ export const BarcodeScannerModal = ({
                 onClick={() => setNotFoundBarcode(null)}
                 style={{
                   marginTop: '0.75rem',
-                  background: '#1e293b',
-                  color: '#f8fafc',
-                  border: 'none',
+                  background: '#ffffff',
+                  color: '#0f172a',
+                  border: '1px solid #cbd5e1',
                   padding: '0.4rem 0.85rem',
                   borderRadius: '6px',
                   fontSize: '0.78rem',

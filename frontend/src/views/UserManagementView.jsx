@@ -130,8 +130,8 @@ export const UserManagementView = () => {
             width: '46px',
             height: '46px',
             borderRadius: '10px',
-            background: 'rgba(245, 158, 11, 0.15)',
-            color: '#fbbf24',
+            background: '#fef3c7',
+            color: '#b45309',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -190,7 +190,7 @@ export const UserManagementView = () => {
               </tr>
             ) : (
               users.map((u) => (
-                <tr key={u.id} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                <tr key={u.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                   <td style={{ padding: '0.85rem 1rem', fontWeight: 700 }}>
                     {u.name}
                   </td>
@@ -212,8 +212,8 @@ export const UserManagementView = () => {
                       borderRadius: '99px',
                       fontSize: '0.72rem',
                       fontWeight: 700,
-                      background: u.is_active ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
-                      color: u.is_active ? '#34d399' : '#f87171',
+                      background: u.is_active ? '#dcfce7' : '#fee2e2',
+                      color: u.is_active ? '#15803d' : '#dc2626',
                     }}>
                       {u.is_active ? 'AKTIF' : 'NON-AKTIF'}
                     </span>
@@ -223,9 +223,9 @@ export const UserManagementView = () => {
                       <button
                         onClick={() => handleOpenEdit(u)}
                         style={{
-                          background: 'rgba(59, 130, 246, 0.15)',
-                          color: '#60a5fa',
-                          border: '1px solid rgba(59, 130, 246, 0.3)',
+                          background: '#eff6ff',
+                          color: '#2563eb',
+                          border: '1px solid #bfdbfe',
                           padding: '4px 8px',
                           borderRadius: '6px',
                           cursor: 'pointer',

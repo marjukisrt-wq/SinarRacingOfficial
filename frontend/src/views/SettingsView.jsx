@@ -103,8 +103,8 @@ export const SettingsView = () => {
             width: '42px',
             height: '42px',
             borderRadius: '10px',
-            background: 'rgba(59, 130, 246, 0.15)',
-            color: '#60a5fa',
+            background: '#eff6ff',
+            color: '#2563eb',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -122,9 +122,9 @@ export const SettingsView = () => {
 
         {success && (
           <div style={{
-            background: 'rgba(16, 185, 129, 0.15)',
-            border: '1px solid rgba(16, 185, 129, 0.3)',
-            color: '#34d399',
+            background: '#f0fdf4',
+            border: '1px solid #bbf7d0',
+            color: '#15803d',
             padding: '0.75rem',
             borderRadius: '8px',
             fontSize: '0.85rem',
@@ -145,22 +145,22 @@ export const SettingsView = () => {
           padding: '1rem',
           marginBottom: '1.25rem',
         }}>
-          <h4 style={{ fontSize: '0.9rem', marginBottom: '0.65rem', color: '#f87171' }}>
+          <h4 style={{ fontSize: '0.9rem', marginBottom: '0.65rem', color: '#dc2626' }}>
             Identitas & Logo Resmi: Sinar Racing Official
           </h4>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
             <div style={{
-              background: '#0a0d14',
+              background: '#ffffff',
               padding: '1rem',
               borderRadius: '8px',
               textAlign: 'center',
-              border: '1px solid #1e293b',
+              border: '1px solid #cbd5e1',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center'
             }}>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'block', marginBottom: '0.65rem' }}>
+              <span style={{ fontSize: '0.75rem', color: '#475569', display: 'block', marginBottom: '0.65rem', fontWeight: 600 }}>
                 Logo Resmi Bengkel (Aplikasi)
               </span>
               <BrandLogo variant="horizontal" size="sm" />
@@ -304,9 +304,9 @@ export const SettingsView = () => {
 
         {passwordSuccess && (
           <div style={{
-            background: 'rgba(16, 185, 129, 0.15)',
-            border: '1px solid rgba(16, 185, 129, 0.3)',
-            color: '#34d399',
+            background: '#f0fdf4',
+            border: '1px solid #bbf7d0',
+            color: '#15803d',
             padding: '0.75rem',
             borderRadius: '8px',
             fontSize: '0.85rem',
@@ -318,9 +318,9 @@ export const SettingsView = () => {
 
         {passwordError && (
           <div style={{
-            background: 'rgba(239, 68, 68, 0.15)',
-            border: '1px solid rgba(239, 68, 68, 0.3)',
-            color: '#f87171',
+            background: '#fef2f2',
+            border: '1px solid #fecaca',
+            color: '#dc2626',
             padding: '0.75rem',
             borderRadius: '8px',
             fontSize: '0.85rem',

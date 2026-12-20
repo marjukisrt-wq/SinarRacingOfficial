@@ -35,7 +35,7 @@ export const LoginView = ({ onLoginSuccess }) => {
       alignItems: 'center',
       justifyContent: 'center',
       padding: '1rem',
-      background: 'radial-gradient(ellipse at top, #1e293b, #0b1120 70%)',
+      background: 'linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%)',
     }}>
       <div style={{
         background: 'var(--bg-card)',
@@ -56,9 +56,9 @@ export const LoginView = ({ onLoginSuccess }) => {
 
         {error && (
           <div style={{
-            background: 'rgba(239, 68, 68, 0.15)',
-            border: '1px solid rgba(239, 68, 68, 0.3)',
-            color: '#f87171',
+            background: '#fef2f2',
+            border: '1px solid #fecaca',
+            color: '#dc2626',
             padding: '0.75rem',
             borderRadius: '8px',
             fontSize: '0.85rem',

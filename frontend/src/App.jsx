@@ -34,7 +34,7 @@ const MainApp = () => {
     return (
       <div style={{
         minHeight: '100vh',
-        background: '#0b1120',
+        background: 'var(--bg-main)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -42,7 +42,7 @@ const MainApp = () => {
         gap: '0.85rem',
       }}>
         <BrandLogo variant="vertical" size="md" />
-        <div style={{ color: '#94a3b8', fontSize: '0.82rem', fontFamily: 'var(--font-mono)', marginTop: '0.5rem' }}>
+        <div style={{ color: 'var(--text-muted)', fontSize: '0.82rem', fontFamily: 'var(--font-mono)', marginTop: '0.5rem' }}>
           Memuat sistem Sinar Racing Official...
         </div>
       </div>

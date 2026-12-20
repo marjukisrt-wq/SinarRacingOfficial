@@ -81,7 +81,7 @@ export const QuickRestockModal = ({ product, onClose, onSuccess }) => {
             alignItems: 'center',
           }}>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Stok Saat Ini:</span>
-            <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
+            <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0284c7', fontFamily: 'var(--font-mono)' }}>
               {product.stock} {product.unit || 'pcs'}
             </span>
           </div>
@@ -90,7 +90,7 @@ export const QuickRestockModal = ({ product, onClose, onSuccess }) => {
             <label className="form-label" style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span>Jenis Aksi Stok</span>
               {isSuperAdmin && (
-                <span style={{ fontSize: '0.72rem', color: '#60a5fa', fontWeight: 700 }}>
+                <span style={{ fontSize: '0.72rem', color: '#2563eb', fontWeight: 700 }}>
                   Mode Admin Aktif
                 </span>
               )}
@@ -104,9 +104,9 @@ export const QuickRestockModal = ({ product, onClose, onSuccess }) => {
                   borderRadius: '8px',
                   fontWeight: 700,
                   fontSize: '0.8rem',
-                  background: type === 'IN' ? 'rgba(16, 185, 129, 0.2)' : 'var(--bg-input)',
-                  border: `1px solid ${type === 'IN' ? '#10b981' : 'var(--border-color)'}`,
-                  color: type === 'IN' ? '#34d399' : 'var(--text-muted)',
+                  background: type === 'IN' ? '#dcfce7' : 'var(--bg-input)',
+                  border: `1px solid ${type === 'IN' ? '#16a34a' : 'var(--border-color)'}`,
+                  color: type === 'IN' ? '#15803d' : 'var(--text-muted)',
                   cursor: 'pointer',
                 }}
               >
@@ -120,9 +120,9 @@ export const QuickRestockModal = ({ product, onClose, onSuccess }) => {
                   borderRadius: '8px',
                   fontWeight: 700,
                   fontSize: '0.8rem',
-                  background: type === 'OUT' ? 'rgba(239, 68, 68, 0.2)' : 'var(--bg-input)',
-                  border: `1px solid ${type === 'OUT' ? '#ef4444' : 'var(--border-color)'}`,
-                  color: type === 'OUT' ? '#f87171' : 'var(--text-muted)',
+                  background: type === 'OUT' ? '#fee2e2' : 'var(--bg-input)',
+                  border: `1px solid ${type === 'OUT' ? '#dc2626' : 'var(--border-color)'}`,
+                  color: type === 'OUT' ? '#dc2626' : 'var(--text-muted)',
                   cursor: 'pointer',
                 }}
               >
@@ -141,9 +141,9 @@ export const QuickRestockModal = ({ product, onClose, onSuccess }) => {
                     borderRadius: '8px',
                     fontWeight: 700,
                     fontSize: '0.8rem',
-                    background: type === 'SET' ? 'rgba(59, 130, 246, 0.25)' : 'var(--bg-input)',
-                    border: `1px solid ${type === 'SET' ? '#3b82f6' : 'var(--border-color)'}`,
-                    color: type === 'SET' ? '#60a5fa' : 'var(--text-muted)',
+                    background: type === 'SET' ? '#dbeafe' : 'var(--bg-input)',
+                    border: `1px solid ${type === 'SET' ? '#2563eb' : 'var(--border-color)'}`,
+                    color: type === 'SET' ? '#2563eb' : 'var(--text-muted)',
                     cursor: 'pointer',
                   }}
                   title="Khusus Admin: Atur langsung angka stok persis di gudang"
@@ -166,10 +166,10 @@ export const QuickRestockModal = ({ product, onClose, onSuccess }) => {
               onChange={(e) => setQuantity(e.target.value)}
               required
               autoFocus
-              style={type === 'SET' ? { borderColor: '#3b82f6', background: 'rgba(59, 130, 246, 0.08)' } : {}}
+              style={type === 'SET' ? { borderColor: '#2563eb', background: '#eff6ff' } : {}}
             />
             {type === 'SET' && (
-              <div style={{ fontSize: '0.72rem', color: '#60a5fa', marginTop: '3px' }}>
+              <div style={{ fontSize: '0.72rem', color: '#2563eb', marginTop: '3px' }}>
                 ✓ Angka ini akan menjadi jumlah stok fisik akhir yang baru di gudang.
               </div>
             )}
@@ -187,8 +187,8 @@ export const QuickRestockModal = ({ product, onClose, onSuccess }) => {
           </div>
 
           <div style={{
-            background: type === 'SET' ? 'rgba(59, 130, 246, 0.15)' : 'rgba(59, 130, 246, 0.1)',
-            border: `1px solid ${type === 'SET' ? '#3b82f6' : 'rgba(59, 130, 246, 0.25)'}`,
+            background: '#eff6ff',
+            border: `1px solid ${type === 'SET' ? '#2563eb' : '#bfdbfe'}`,
             padding: '0.65rem 0.85rem',
             borderRadius: '8px',
             marginBottom: '1.25rem',
@@ -197,7 +197,7 @@ export const QuickRestockModal = ({ product, onClose, onSuccess }) => {
             fontSize: '0.85rem',
           }}>
             <span>Estimasi Stok Akhir:</span>
-            <strong style={{ color: '#60a5fa', fontFamily: 'var(--font-mono)' }}>
+            <strong style={{ color: '#2563eb', fontFamily: 'var(--font-mono)' }}>
               {type === 'SET'
                 ? Math.max(0, Number(quantity) || 0)
                 : type === 'IN' 

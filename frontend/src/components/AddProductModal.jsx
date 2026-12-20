@@ -358,9 +358,9 @@ export const AddProductModal = ({ productToEdit, brands, categories, onClose, on
                     setSku(randCode);
                   }}
                   style={{
-                    background: '#1e293b',
-                    color: '#facc15',
-                    border: '1px solid #334155',
+                    background: '#fffbeb',
+                    color: '#b45309',
+                    border: '1px solid #fcd34d',
                     borderRadius: '8px',
                     padding: '0 0.75rem',
                     fontSize: '0.78rem',
@@ -381,20 +381,20 @@ export const AddProductModal = ({ productToEdit, brands, categories, onClose, on
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  background: 'rgba(250, 204, 21, 0.08)',
-                  border: '1px dashed rgba(250, 204, 21, 0.35)',
+                  background: '#fffbeb',
+                  border: '1px dashed #f59e0b',
                   borderRadius: '6px',
                   padding: '6px 10px',
                 }}>
-                  <span style={{ fontSize: '0.75rem', color: '#facc15' }}>
+                  <span style={{ fontSize: '0.75rem', color: '#b45309' }}>
                     Barcode siap: <strong>{sku}</strong>
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowPrintLabelModal(true)}
                     style={{
-                      background: '#facc15',
-                      color: '#0f172a',
+                      background: '#f59e0b',
+                      color: '#fff',
                       border: 'none',
                       borderRadius: '5px',
                       padding: '4px 10px',
@@ -563,7 +563,7 @@ export const AddProductModal = ({ productToEdit, brands, categories, onClose, on
                       borderRadius: '8px',
                       objectFit: 'cover',
                       border: '1px solid var(--border-color)',
-                      background: '#0b0f19',
+                      background: '#f8fafc',
                     }}
                     onError={(e) => {
                       e.target.onerror = null;
@@ -574,13 +574,13 @@ export const AddProductModal = ({ productToEdit, brands, categories, onClose, on
                     <div style={{
                       position: 'absolute',
                       inset: 0,
-                      background: 'rgba(0,0,0,0.65)',
+                      background: 'rgba(255,255,255,0.85)',
                       borderRadius: '8px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       fontSize: '0.65rem',
-                      color: '#38bdf8',
+                      color: '#0284c7',
                       fontWeight: 700,
                       textAlign: 'center',
                       padding: '2px',
@@ -591,7 +591,7 @@ export const AddProductModal = ({ productToEdit, brands, categories, onClose, on
                 </div>
 
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#38bdf8', marginBottom: '2px' }}>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0284c7', marginBottom: '2px' }}>
                     {uploadingImage ? 'Sedang mengunggah foto...' : '✓ Foto Produk Terpasang'}
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>
@@ -601,10 +601,10 @@ export const AddProductModal = ({ productToEdit, brands, categories, onClose, on
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <label style={{
                       padding: '5px 12px',
-                      background: 'rgba(59, 130, 246, 0.2)',
-                      border: '1px solid #3b82f6',
+                      background: '#eff6ff',
+                      border: '1px solid #bfdbfe',
                       borderRadius: '6px',
-                      color: '#60a5fa',
+                      color: '#2563eb',
                       fontSize: '0.78rem',
                       fontWeight: 700,
                       cursor: 'pointer',
@@ -628,10 +628,10 @@ export const AddProductModal = ({ productToEdit, brands, categories, onClose, on
                       disabled={uploadingImage}
                       style={{
                         padding: '5px 10px',
-                        background: 'rgba(239, 68, 68, 0.15)',
-                        border: '1px solid rgba(239, 68, 68, 0.3)',
+                        background: '#fef2f2',
+                        border: '1px solid #fecaca',
                         borderRadius: '6px',
-                        color: '#f87171',
+                        color: '#dc2626',
                         fontSize: '0.78rem',
                         fontWeight: 700,
                         cursor: 'pointer',
@@ -664,8 +664,8 @@ export const AddProductModal = ({ productToEdit, brands, categories, onClose, on
                   width: '40px',
                   height: '40px',
                   borderRadius: '50%',
-                  background: 'rgba(59, 130, 246, 0.15)',
-                  color: '#60a5fa',
+                  background: '#eff6ff',
+                  color: '#2563eb',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -673,7 +673,7 @@ export const AddProductModal = ({ productToEdit, brands, categories, onClose, on
                 }}>
                   <IoCloudUploadOutline />
                 </div>
-                <span style={{ fontWeight: 700, color: '#f8fafc' }}>
+                <span style={{ fontWeight: 700, color: 'var(--text-main)' }}>
                   {uploadingImage ? 'Mengunggah Foto...' : 'Pilih Foto Sparepart dari HP / Kamera'}
                 </span>
                 <span style={{ fontSize: '0.74rem', color: 'var(--text-dim)' }}>

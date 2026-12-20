@@ -669,17 +669,17 @@ export const MechanicsView = () => {
             <IoBuildOutline size={22} />
           </div>
           <div>
-            <h1 style={{ fontSize: '1.45rem', fontWeight: 800, margin: 0, color: '#f8fafc' }}>
+            <h1 style={{ fontSize: '1.45rem', fontWeight: 800, margin: 0, color: '#0f172a' }}>
               Rekap Jasa & Staf Mekanik
             </h1>
-            <p style={{ fontSize: '0.82rem', color: '#94a3b8', margin: 0 }}>
+            <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0 }}>
               Kelola nama mekanik bengkel & rekapitulasi komisi jasa otomatis per 2 minggu / bulanan
             </p>
           </div>
         </div>
 
         {/* Sub-tab Navigation */}
-        <div style={{ display: 'flex', gap: '0.4rem', background: '#0f172a', padding: '4px', borderRadius: '10px', border: '1px solid #1e293b' }}>
+        <div style={{ display: 'flex', gap: '0.4rem', background: '#ffffff', padding: '4px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
           <button
             type="button"
             onClick={() => setActiveSubTab('recap')}
@@ -691,7 +691,7 @@ export const MechanicsView = () => {
               fontWeight: 700,
               cursor: 'pointer',
               background: activeSubTab === 'recap' ? '#dc2626' : 'transparent',
-              color: activeSubTab === 'recap' ? '#fff' : '#94a3b8',
+              color: activeSubTab === 'recap' ? '#fff' : '#64748b',
               display: 'flex',
               alignItems: 'center',
               gap: '0.4rem',
@@ -710,7 +710,7 @@ export const MechanicsView = () => {
               fontWeight: 700,
               cursor: 'pointer',
               background: activeSubTab === 'cashbon' ? '#dc2626' : 'transparent',
-              color: activeSubTab === 'cashbon' ? '#fff' : '#94a3b8',
+              color: activeSubTab === 'cashbon' ? '#fff' : '#64748b',
               display: 'flex',
               alignItems: 'center',
               gap: '0.4rem',
@@ -720,7 +720,7 @@ export const MechanicsView = () => {
             {Number(cashbonData?.total_outstanding || 0) > 0 && (
               <span style={{
                 background: activeSubTab === 'cashbon' ? 'rgba(255,255,255,0.2)' : 'rgba(239, 68, 68, 0.2)',
-                color: activeSubTab === 'cashbon' ? '#fff' : '#f87171',
+                color: activeSubTab === 'cashbon' ? '#fff' : '#dc2626',
                 fontSize: '0.7rem',
                 padding: '1px 6px',
                 borderRadius: '999px',
@@ -741,7 +741,7 @@ export const MechanicsView = () => {
               fontWeight: 700,
               cursor: 'pointer',
               background: activeSubTab === 'manage' ? '#dc2626' : 'transparent',
-              color: activeSubTab === 'manage' ? '#fff' : '#94a3b8',
+              color: activeSubTab === 'manage' ? '#fff' : '#64748b',
               display: 'flex',
               alignItems: 'center',
               gap: '0.4rem',
@@ -775,10 +775,10 @@ export const MechanicsView = () => {
               <div style={{
                 display: 'inline-flex',
                 gap: '4px',
-                background: '#0f172a',
+                background: '#ffffff',
                 padding: '4px',
                 borderRadius: '8px',
-                border: '1px solid #334155',
+                border: '1px solid #cbd5e1',
               }}>
                 <button
                   type="button"
@@ -791,7 +791,7 @@ export const MechanicsView = () => {
                     fontWeight: 700,
                     cursor: 'pointer',
                     background: filterMode === 'range' ? '#0284c7' : 'transparent',
-                    color: filterMode === 'range' ? '#fff' : '#94a3b8',
+                    color: filterMode === 'range' ? '#fff' : '#64748b',
                   }}
                 >
                   Per 2 Minggu (Sabtu)
@@ -807,7 +807,7 @@ export const MechanicsView = () => {
                     fontWeight: 700,
                     cursor: 'pointer',
                     background: filterMode === 'monthly' ? '#0284c7' : 'transparent',
-                    color: filterMode === 'monthly' ? '#fff' : '#94a3b8',
+                    color: filterMode === 'monthly' ? '#fff' : '#64748b',
                   }}
                 >
                   Bulanan (Data Lama)
@@ -816,14 +816,14 @@ export const MechanicsView = () => {
 
               {filterMode === 'range' ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-                  <IoCalendarOutline size={18} style={{ color: '#facc15' }} />
+                  <IoCalendarOutline size={18} style={{ color: '#b45309' }} />
                   <button
                     type="button"
                     onClick={() => handleShiftBiweekly(-14)}
                     style={{
-                      background: '#0f172a',
-                      border: '1px solid #334155',
-                      color: '#cbd5e1',
+                      background: '#ffffff',
+                      border: '1px solid #cbd5e1',
+                      color: '#475569',
                       borderRadius: '7px',
                       padding: '0.42rem 0.55rem',
                       cursor: 'pointer',
@@ -839,27 +839,27 @@ export const MechanicsView = () => {
                     value={dateRange.startDate}
                     onChange={(e) => handleDateChange('startDate', e.target.value)}
                     style={{
-                      background: '#0f172a',
-                      border: '1px solid #334155',
+                      background: '#ffffff',
+                      border: '1px solid #cbd5e1',
                       borderRadius: '8px',
                       padding: '0.4rem 0.65rem',
-                      color: '#f8fafc',
+                      color: '#0f172a',
                       fontSize: '0.82rem',
                       fontWeight: 600,
                       outline: 'none',
                     }}
                   />
-                  <span style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 700 }}>s/d</span>
+                  <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 700 }}>s/d</span>
                   <input
                     type="date"
                     value={dateRange.endDate}
                     onChange={(e) => handleDateChange('endDate', e.target.value)}
                     style={{
-                      background: '#0f172a',
-                      border: '1px solid #334155',
+                      background: '#ffffff',
+                      border: '1px solid #cbd5e1',
                       borderRadius: '8px',
                       padding: '0.4rem 0.65rem',
-                      color: '#f8fafc',
+                      color: '#0f172a',
                       fontSize: '0.82rem',
                       fontWeight: 600,
                       outline: 'none',
@@ -869,9 +869,9 @@ export const MechanicsView = () => {
                     type="button"
                     onClick={() => handleShiftBiweekly(14)}
                     style={{
-                      background: '#0f172a',
-                      border: '1px solid #334155',
-                      color: '#cbd5e1',
+                      background: '#ffffff',
+                      border: '1px solid #cbd5e1',
+                      color: '#475569',
                       borderRadius: '7px',
                       padding: '0.42rem 0.55rem',
                       cursor: 'pointer',
@@ -895,7 +895,7 @@ export const MechanicsView = () => {
                         style={{
                           background: 'rgba(250, 204, 21, 0.14)',
                           border: '1px solid rgba(250, 204, 21, 0.38)',
-                          color: '#facc15',
+                          color: '#b45309',
                           borderRadius: '7px',
                           padding: '0.4rem 0.65rem',
                           fontSize: '0.75rem',
@@ -910,18 +910,18 @@ export const MechanicsView = () => {
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-                  <IoCalendarOutline size={20} style={{ color: '#facc15' }} />
-                  <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>Bulan:</label>
+                  <IoCalendarOutline size={20} style={{ color: '#b45309' }} />
+                  <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#334155' }}>Bulan:</label>
                   <input
                     type="month"
                     value={selectedMonth}
                     onChange={handleMonthChange}
                     style={{
-                      background: '#0f172a',
-                      border: '1px solid #334155',
+                      background: '#ffffff',
+                      border: '1px solid #cbd5e1',
                       borderRadius: '8px',
                       padding: '0.45rem 0.75rem',
-                      color: '#f8fafc',
+                      color: '#0f172a',
                       fontSize: '0.85rem',
                       fontWeight: 600,
                       outline: 'none',
@@ -957,9 +957,9 @@ export const MechanicsView = () => {
                 type="button"
                 onClick={handlePrintRecap}
                 style={{
-                  background: '#1e293b',
-                  color: '#f8fafc',
-                  border: '1px solid #334155',
+                  background: '#f1f5f9',
+                  color: '#0f172a',
+                  border: '1px solid #cbd5e1',
                   padding: '0.55rem 1rem',
                   borderRadius: '8px',
                   fontSize: '0.85rem',
@@ -984,48 +984,48 @@ export const MechanicsView = () => {
               marginBottom: '1.5rem',
             }}>
               <div style={{
-                background: 'linear-gradient(135deg, rgba(234, 179, 8, 0.12), rgba(15, 23, 42, 0.9))',
+                background: 'linear-gradient(135deg, rgba(234, 179, 8, 0.12), #ffffff)',
                 border: '1px solid rgba(234, 179, 8, 0.35)',
                 borderRadius: '12px',
                 padding: '1.15rem',
               }}>
-                <span style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 600 }}>Total Omset Jasa Bengkel</span>
-                <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#facc15', margin: '0.35rem 0 0 0', fontFamily: 'var(--font-mono)' }}>
+                <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>Total Omset Jasa Bengkel</span>
+                <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#b45309', margin: '0.35rem 0 0 0', fontFamily: 'var(--font-mono)' }}>
                   Rp {Number(recapData.total_workshop_service_omset || 0).toLocaleString('id-ID')}
                 </div>
-                <span style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>Total bruto dibayar pelanggan ({recapData.total_workshop_service_count || 0} pekerjaan)</span>
+                <span style={{ fontSize: '0.72rem', color: '#475569' }}>Total bruto dibayar pelanggan ({recapData.total_workshop_service_count || 0} pekerjaan)</span>
               </div>
 
               <div style={{
-                background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(15, 23, 42, 0.9))',
+                background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.12), #ffffff)',
                 border: '1px solid rgba(56, 189, 248, 0.35)',
                 borderRadius: '12px',
                 padding: '1.15rem',
               }}>
-                <span style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 600 }}>Total Hak Komisi Mekanik</span>
-                <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#38bdf8', margin: '0.35rem 0 0 0', fontFamily: 'var(--font-mono)' }}>
+                <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>Total Hak Komisi Mekanik</span>
+                <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#0284c7', margin: '0.35rem 0 0 0', fontFamily: 'var(--font-mono)' }}>
                   Rp {Number(recapData.total_mechanic_commission || recapData.mechanics?.reduce((acc, m) => acc + (m.total_commission || 0), 0) || 0).toLocaleString('id-ID')}
                 </div>
-                <span style={{ fontSize: '0.72rem', color: '#38bdf8' }}>Hak bagi hasil yang dibayarkan ke staf mekanik</span>
+                <span style={{ fontSize: '0.72rem', color: '#0284c7' }}>Hak bagi hasil yang dibayarkan ke staf mekanik</span>
               </div>
 
               <div style={{
-                background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(15, 23, 42, 0.9))',
+                background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.12), #ffffff)',
                 border: '1px solid rgba(34, 197, 94, 0.35)',
                 borderRadius: '12px',
                 padding: '1.15rem',
               }}>
-                <span style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 600 }}>Laba Bersih Bengkel dari Jasa</span>
-                <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#4ade80', margin: '0.35rem 0 0 0', fontFamily: 'var(--font-mono)' }}>
+                <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>Laba Bersih Bengkel dari Jasa</span>
+                <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#15803d', margin: '0.35rem 0 0 0', fontFamily: 'var(--font-mono)' }}>
                   Rp {Number(recapData.total_workshop_service_profit !== undefined ? recapData.total_workshop_service_profit : ((recapData.total_workshop_service_omset || 0) - (recapData.total_mechanic_commission || 0))).toLocaleString('id-ID')}
                 </div>
-                <span style={{ fontSize: '0.72rem', color: '#4ade80' }}>Keuntungan murni masuk ke kas bengkel</span>
+                <span style={{ fontSize: '0.72rem', color: '#15803d' }}>Keuntungan murni masuk ke kas bengkel</span>
               </div>
 
               <div
                 onClick={() => setActiveSubTab('cashbon')}
                 style={{
-                  background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(15, 23, 42, 0.9))',
+                  background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.12), #ffffff)',
                   border: '1px solid rgba(239, 68, 68, 0.35)',
                   borderRadius: '12px',
                   padding: '1.15rem',
@@ -1033,11 +1033,11 @@ export const MechanicsView = () => {
                 }}
                 title="Klik untuk buka buku cashbon mekanik"
               >
-                <span style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 600 }}>Total Sisa Cashbon Mekanik</span>
-                <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#f87171', margin: '0.35rem 0 0 0', fontFamily: 'var(--font-mono)' }}>
+                <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>Total Sisa Cashbon Mekanik</span>
+                <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#dc2626', margin: '0.35rem 0 0 0', fontFamily: 'var(--font-mono)' }}>
                   Rp {Number(recapData.total_outstanding_cashbon || cashbonData?.total_outstanding || 0).toLocaleString('id-ID')}
                 </div>
-                <span style={{ fontSize: '0.72rem', color: '#fca5a5' }}>Utang pinjaman aktif ke bos (klik untuk kelola)</span>
+                <span style={{ fontSize: '0.72rem', color: '#b91c1c' }}>Utang pinjaman aktif ke bos (klik untuk kelola)</span>
               </div>
             </div>
           )}
@@ -1051,22 +1051,22 @@ export const MechanicsView = () => {
           }}>
             <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
               <div>
-                <h3 style={{ fontSize: '1rem', fontWeight: 800, margin: 0, color: '#f8fafc' }}>
+                <h3 style={{ fontSize: '1rem', fontWeight: 800, margin: 0, color: '#0f172a' }}>
                   Rincian Perolehan Jasa per Mekanik
                 </h3>
                 {recapData?.period_label && (
-                  <span style={{ fontSize: '0.78rem', color: '#38bdf8', fontWeight: 700 }}>
+                  <span style={{ fontSize: '0.78rem', color: '#0284c7', fontWeight: 700 }}>
                     Menampilkan: {recapData.period_label}
                   </span>
                 )}
               </div>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+              <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
                 Otomatis dihitung dari nota transaksi kasir & input manual
               </span>
             </div>
 
             {loadingRecap ? (
-              <div style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>
+              <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
                 Menghitung rekapitulasi jasa mekanik...
               </div>
             ) : (!recapData?.mechanics || recapData.mechanics.length === 0) ? (
@@ -1077,7 +1077,7 @@ export const MechanicsView = () => {
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
                   <thead>
-                    <tr style={{ background: '#0b1120', borderBottom: '1px solid var(--border-color)', color: '#94a3b8', fontSize: '0.73rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--border-color)', color: '#64748b', fontSize: '0.73rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                       <th style={{ padding: '0.85rem 0.9rem' }}>Mekanik</th>
                       <th style={{ padding: '0.85rem 0.65rem', textAlign: 'center' }}>Bagi Hasil</th>
                       <th style={{ padding: '0.85rem 0.65rem', textAlign: 'center' }}>Jml</th>
@@ -1100,11 +1100,11 @@ export const MechanicsView = () => {
                       <tr
                         key={idx}
                         style={{
-                          borderBottom: '1px solid #1e293b',
+                          borderBottom: '1px solid #e2e8f0',
                           background: isUnassignedRow ? 'rgba(245, 158, 11, 0.06)' : 'transparent',
                         }}
                       >
-                        <td style={{ padding: '0.85rem 0.9rem', fontWeight: 700, color: isUnassignedRow ? '#fbbf24' : '#f8fafc' }}>
+                        <td style={{ padding: '0.85rem 0.9rem', fontWeight: 700, color: isUnassignedRow ? '#b45309' : '#0f172a' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
                             <span>{m.name}</span>
                             {isUnassignedRow && (
@@ -1114,7 +1114,7 @@ export const MechanicsView = () => {
                                 gap: '4px',
                                 background: 'rgba(245, 158, 11, 0.16)',
                                 border: '1px solid rgba(245, 158, 11, 0.4)',
-                                color: '#fbbf24',
+                                color: '#b45309',
                                 padding: '2px 6px',
                                 borderRadius: '4px',
                                 fontSize: '0.68rem',
@@ -1125,7 +1125,7 @@ export const MechanicsView = () => {
                             )}
                           </div>
                           {m.phone && m.phone !== '-' && (
-                            <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 400, marginTop: '2px' }}>
+                            <div style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 400, marginTop: '2px' }}>
                               {m.phone}
                             </div>
                           )}
@@ -1133,7 +1133,7 @@ export const MechanicsView = () => {
                         <td style={{ padding: '0.85rem 0.65rem', textAlign: 'center' }}>
                           <span style={{
                             background: 'rgba(250, 204, 21, 0.15)',
-                            color: '#facc15',
+                            color: '#b45309',
                             padding: '0.2rem 0.5rem',
                             borderRadius: '4px',
                             fontWeight: 700,
@@ -1142,27 +1142,27 @@ export const MechanicsView = () => {
                             {m.total_revenue > 0 ? Math.round((m.total_commission / m.total_revenue) * 100) : resolveCommissionRate(m.commission_rate)}%
                           </span>
                         </td>
-                        <td style={{ padding: '0.85rem 0.65rem', textAlign: 'center', fontWeight: 700, color: '#facc15' }}>
+                        <td style={{ padding: '0.85rem 0.65rem', textAlign: 'center', fontWeight: 700, color: '#b45309' }}>
                           {m.total_services}
                         </td>
-                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 700, color: '#f8fafc', fontFamily: 'var(--font-mono)' }}>
+                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 700, color: '#0f172a', fontFamily: 'var(--font-mono)' }}>
                           Rp {Number(m.total_revenue).toLocaleString('id-ID')}
                         </td>
-                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 700, color: '#cbd5e1', fontFamily: 'var(--font-mono)' }}>
+                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 700, color: '#475569', fontFamily: 'var(--font-mono)' }}>
                           Rp {Number(m.total_commission).toLocaleString('id-ID')}
                         </td>
-                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 700, color: outstandingCb > 0 ? '#f87171' : '#64748b', fontFamily: 'var(--font-mono)' }}>
+                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 700, color: outstandingCb > 0 ? '#dc2626' : '#64748b', fontFamily: 'var(--font-mono)' }}>
                           Rp {outstandingCb.toLocaleString('id-ID')}
                         </td>
-                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 800, color: '#4ade80', fontFamily: 'var(--font-mono)' }}>
+                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 800, color: '#15803d', fontFamily: 'var(--font-mono)' }}>
                           Rp {netPay.toLocaleString('id-ID')}
                           {outstandingCb > Number(m.total_commission || 0) && (
-                            <div style={{ fontSize: '0.67rem', color: '#f87171', fontWeight: 600 }}>
+                            <div style={{ fontSize: '0.67rem', color: '#dc2626', fontWeight: 600 }}>
                               Kurang Rp {(outstandingCb - Number(m.total_commission || 0)).toLocaleString('id-ID')}
                             </div>
                           )}
                         </td>
-                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 700, color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
+                        <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 700, color: '#0284c7', fontFamily: 'var(--font-mono)' }}>
                           Rp {Number(m.total_workshop_share || (m.total_revenue - m.total_commission)).toLocaleString('id-ID')}
                         </td>
                         <td style={{ padding: '0.85rem 0.9rem', textAlign: 'center' }}>
@@ -1172,9 +1172,9 @@ export const MechanicsView = () => {
                                 type="button"
                                 onClick={() => setSelectedMechanicJobs(m)}
                                 style={{
-                                  background: isUnassignedRow && isSuperAdmin ? 'rgba(245, 158, 11, 0.18)' : '#1e293b',
-                                  border: isUnassignedRow && isSuperAdmin ? '1px solid rgba(245, 158, 11, 0.45)' : '1px solid #334155',
-                                  color: isUnassignedRow && isSuperAdmin ? '#fbbf24' : '#f8fafc',
+                                  background: isUnassignedRow && isSuperAdmin ? 'rgba(245, 158, 11, 0.18)' : '#f1f5f9',
+                                  border: isUnassignedRow && isSuperAdmin ? '1px solid rgba(245, 158, 11, 0.45)' : '1px solid #cbd5e1',
+                                  color: isUnassignedRow && isSuperAdmin ? '#b45309' : '#0f172a',
                                   padding: '0.35rem 0.6rem',
                                   borderRadius: '6px',
                                   fontSize: '0.73rem',
@@ -1193,8 +1193,8 @@ export const MechanicsView = () => {
                                 type="button"
                                 onClick={() => handleOpenManualJobModal(m.name)}
                                 style={{
-                                  background: '#1e293b',
-                                  border: '1px solid #334155',
+                                  background: '#f1f5f9',
+                                  border: '1px solid #cbd5e1',
                                   color: '#9333ea',
                                   padding: '0.35rem 0.6rem',
                                   borderRadius: '6px',
@@ -1217,7 +1217,7 @@ export const MechanicsView = () => {
                                 style={{
                                   background: outstandingCb > 0 ? 'rgba(239, 68, 68, 0.14)' : 'rgba(250, 204, 21, 0.12)',
                                   border: outstandingCb > 0 ? '1px solid rgba(239, 68, 68, 0.35)' : '1px solid rgba(250, 204, 21, 0.3)',
-                                  color: outstandingCb > 0 ? '#f87171' : '#facc15',
+                                  color: outstandingCb > 0 ? '#dc2626' : '#b45309',
                                   padding: '0.35rem 0.55rem',
                                   borderRadius: '6px',
                                   fontSize: '0.73rem',
@@ -1240,7 +1240,7 @@ export const MechanicsView = () => {
                                 style={{
                                   background: 'rgba(56, 189, 248, 0.15)',
                                   border: '1px solid rgba(56, 189, 248, 0.35)',
-                                  color: '#38bdf8',
+                                  color: '#0284c7',
                                   padding: '0.35rem 0.6rem',
                                   borderRadius: '6px',
                                   fontSize: '0.73rem',
@@ -1288,10 +1288,10 @@ export const MechanicsView = () => {
             marginBottom: '1.25rem',
           }}>
             <div>
-              <div style={{ fontSize: '0.78rem', color: '#94a3b8', fontWeight: 600 }}>
+              <div style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>
                 Total Sisa Utang Cashbon Seluruh Mekanik
               </div>
-              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: Number(cashbonData?.total_outstanding || 0) > 0 ? '#f87171' : '#4ade80', fontFamily: 'var(--font-mono)' }}>
+              <div style={{ fontSize: '1.6rem', fontWeight: 900, color: Number(cashbonData?.total_outstanding || 0) > 0 ? '#dc2626' : '#15803d', fontFamily: 'var(--font-mono)' }}>
                 Rp {Number(cashbonData?.total_outstanding || 0).toLocaleString('id-ID')}
               </div>
             </div>
@@ -1324,7 +1324,7 @@ export const MechanicsView = () => {
                   style={{
                     background: 'rgba(34, 197, 94, 0.16)',
                     border: '1px solid rgba(34, 197, 94, 0.4)',
-                    color: '#4ade80',
+                    color: '#15803d',
                     padding: '0.6rem 1.1rem',
                     borderRadius: '8px',
                     fontSize: '0.84rem',
@@ -1339,7 +1339,7 @@ export const MechanicsView = () => {
                 </button>
               </div>
             ) : (
-              <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+              <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
                 Pencatatan & pelunasan cashbon khusus akun Owner / Admin
               </span>
             )}
@@ -1354,17 +1354,17 @@ export const MechanicsView = () => {
             marginBottom: '1.5rem',
           }}>
             <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <h3 style={{ fontSize: '1rem', fontWeight: 800, margin: 0, color: '#f8fafc' }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 800, margin: 0, color: '#0f172a' }}>
                 Saldo Cashbon per Mekanik
               </h3>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+              <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
                 Otomatis memotong gaji bersih di Slip Gaji
               </span>
             </div>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
                 <thead>
-                  <tr style={{ background: '#0b1120', borderBottom: '1px solid var(--border-color)', color: '#94a3b8', fontSize: '0.74rem', textTransform: 'uppercase' }}>
+                  <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--border-color)', color: '#64748b', fontSize: '0.74rem', textTransform: 'uppercase' }}>
                     <th style={{ padding: '0.8rem 1rem' }}>Mekanik</th>
                     <th style={{ padding: '0.8rem 1rem', textAlign: 'right' }}>Total Pinjam (Rp)</th>
                     <th style={{ padding: '0.8rem 1rem', textAlign: 'right' }}>Total Dibayar / Potong (Rp)</th>
@@ -1381,17 +1381,17 @@ export const MechanicsView = () => {
                     );
                     const currentComm = Number(recapMech?.total_commission || 0);
                     return (
-                      <tr key={idx} style={{ borderBottom: '1px solid #1e293b' }}>
-                        <td style={{ padding: '0.8rem 1rem', fontWeight: 700, color: '#f8fafc' }}>
+                      <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                        <td style={{ padding: '0.8rem 1rem', fontWeight: 700, color: '#0f172a' }}>
                           {s.mechanic_name}
                         </td>
-                        <td style={{ padding: '0.8rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)', color: '#cbd5e1' }}>
+                        <td style={{ padding: '0.8rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)', color: '#475569' }}>
                           Rp {Number(s.total_borrowed || 0).toLocaleString('id-ID')}
                         </td>
-                        <td style={{ padding: '0.8rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)', color: '#38bdf8' }}>
+                        <td style={{ padding: '0.8rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)', color: '#0284c7' }}>
                           Rp {Number(s.total_paid || 0).toLocaleString('id-ID')}
                         </td>
-                        <td style={{ padding: '0.8rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 800, color: hasDebt ? '#f87171' : '#4ade80' }}>
+                        <td style={{ padding: '0.8rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 800, color: hasDebt ? '#dc2626' : '#15803d' }}>
                           Rp {Number(s.outstanding_cashbon || 0).toLocaleString('id-ID')}
                         </td>
                         <td style={{ padding: '0.8rem 1rem', textAlign: 'center' }}>
@@ -1401,7 +1401,7 @@ export const MechanicsView = () => {
                             fontSize: '0.72rem',
                             fontWeight: 700,
                             background: hasDebt ? 'rgba(239, 68, 68, 0.16)' : 'rgba(74, 222, 128, 0.15)',
-                            color: hasDebt ? '#f87171' : '#4ade80',
+                            color: hasDebt ? '#dc2626' : '#15803d',
                           }}>
                             {hasDebt ? 'Punya Utang' : 'Lunas / Bersih'}
                           </span>
@@ -1415,7 +1415,7 @@ export const MechanicsView = () => {
                                 style={{
                                   background: 'rgba(250, 204, 21, 0.12)',
                                   border: '1px solid rgba(250, 204, 21, 0.35)',
-                                  color: '#facc15',
+                                  color: '#b45309',
                                   padding: '0.3rem 0.55rem',
                                   borderRadius: '6px',
                                   fontSize: '0.72rem',
@@ -1442,7 +1442,7 @@ export const MechanicsView = () => {
                                 style={{
                                   background: 'rgba(34, 197, 94, 0.15)',
                                   border: '1px solid rgba(34, 197, 94, 0.35)',
-                                  color: '#4ade80',
+                                  color: '#15803d',
                                   padding: '0.3rem 0.55rem',
                                   borderRadius: '6px',
                                   fontSize: '0.72rem',
@@ -1457,9 +1457,9 @@ export const MechanicsView = () => {
                               type="button"
                               onClick={() => setCashbonFilterMechanic(s.mechanic_name)}
                               style={{
-                                background: '#1e293b',
-                                border: '1px solid #334155',
-                                color: '#cbd5e1',
+                                background: '#f1f5f9',
+                                border: '1px solid #cbd5e1',
+                                color: '#475569',
                                 padding: '0.3rem 0.55rem',
                                 borderRadius: '6px',
                                 fontSize: '0.72rem',
@@ -1487,18 +1487,18 @@ export const MechanicsView = () => {
             overflow: 'hidden',
           }}>
             <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-              <h3 style={{ fontSize: '1rem', fontWeight: 800, margin: 0, color: '#f8fafc' }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 800, margin: 0, color: '#0f172a' }}>
                 Riwayat Pinjam & Pembayaran Cashbon
               </h3>
               <select
                 value={cashbonFilterMechanic}
                 onChange={(e) => setCashbonFilterMechanic(e.target.value)}
                 style={{
-                  background: '#0f172a',
-                  border: '1px solid #334155',
+                  background: '#ffffff',
+                  border: '1px solid #cbd5e1',
                   borderRadius: '8px',
                   padding: '0.4rem 0.75rem',
-                  color: '#f8fafc',
+                  color: '#0f172a',
                   fontSize: '0.8rem',
                   fontWeight: 600,
                 }}
@@ -1511,7 +1511,7 @@ export const MechanicsView = () => {
             </div>
 
             {loadingCashbons ? (
-              <div style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>
+              <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
                 Memuat riwayat cashbon...
               </div>
             ) : (() => {
@@ -1531,7 +1531,7 @@ export const MechanicsView = () => {
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.83rem' }}>
                     <thead>
-                      <tr style={{ background: '#0b1120', borderBottom: '1px solid var(--border-color)', color: '#94a3b8', fontSize: '0.73rem', textTransform: 'uppercase' }}>
+                      <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--border-color)', color: '#64748b', fontSize: '0.73rem', textTransform: 'uppercase' }}>
                         <th style={{ padding: '0.75rem 1rem' }}>Tanggal</th>
                         <th style={{ padding: '0.75rem 1rem' }}>Mekanik</th>
                         <th style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>Jenis</th>
@@ -1545,11 +1545,11 @@ export const MechanicsView = () => {
                       {filteredRecords.map((rec) => {
                         const isPay = rec.type === 'BAYAR';
                         return (
-                          <tr key={rec.id} style={{ borderBottom: '1px solid #1e293b' }}>
-                            <td style={{ padding: '0.75rem 1rem', fontFamily: 'var(--font-mono)', color: '#cbd5e1' }}>
+                          <tr key={rec.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                            <td style={{ padding: '0.75rem 1rem', fontFamily: 'var(--font-mono)', color: '#475569' }}>
                               {rec.date}
                             </td>
-                            <td style={{ padding: '0.75rem 1rem', fontWeight: 700, color: '#f8fafc' }}>
+                            <td style={{ padding: '0.75rem 1rem', fontWeight: 700, color: '#0f172a' }}>
                               {rec.mechanic_name}
                             </td>
                             <td style={{ padding: '0.75rem 1rem', textAlign: 'center' }}>
@@ -1559,18 +1559,18 @@ export const MechanicsView = () => {
                                 fontSize: '0.7rem',
                                 fontWeight: 800,
                                 background: isPay ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.16)',
-                                color: isPay ? '#4ade80' : '#f87171',
+                                color: isPay ? '#15803d' : '#dc2626',
                               }}>
                                 {isPay ? 'BAYAR / POTONG' : 'PINJAM'}
                               </span>
                             </td>
-                            <td style={{ padding: '0.75rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 800, color: isPay ? '#4ade80' : '#f87171' }}>
+                            <td style={{ padding: '0.75rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 800, color: isPay ? '#15803d' : '#dc2626' }}>
                               {isPay ? '-' : '+'} Rp {Number(rec.amount || 0).toLocaleString('id-ID')}
                             </td>
-                            <td style={{ padding: '0.75rem 1rem', color: '#cbd5e1' }}>
+                            <td style={{ padding: '0.75rem 1rem', color: '#475569' }}>
                               {rec.notes || '-'}
                             </td>
-                            <td style={{ padding: '0.75rem 1rem', color: '#94a3b8', fontSize: '0.78rem' }}>
+                            <td style={{ padding: '0.75rem 1rem', color: '#64748b', fontSize: '0.78rem' }}>
                               {rec.created_by || 'Owner'}
                             </td>
                             {isSuperAdmin && (
@@ -1581,7 +1581,7 @@ export const MechanicsView = () => {
                                   style={{
                                     background: 'rgba(239, 68, 68, 0.12)',
                                     border: '1px solid rgba(239, 68, 68, 0.3)',
-                                    color: '#f87171',
+                                    color: '#dc2626',
                                     borderRadius: '6px',
                                     padding: '4px 7px',
                                     cursor: 'pointer',
@@ -1642,7 +1642,7 @@ export const MechanicsView = () => {
           }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
               <thead>
-                <tr style={{ background: '#0b1120', borderBottom: '1px solid var(--border-color)', color: '#94a3b8', fontSize: '0.75rem', textTransform: 'uppercase' }}>
+                <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--border-color)', color: '#64748b', fontSize: '0.75rem', textTransform: 'uppercase' }}>
                   <th style={{ padding: '0.85rem 1rem' }}>Nama Mekanik</th>
                   <th style={{ padding: '0.85rem 1rem' }}>No WhatsApp / Telepon</th>
                   <th style={{ padding: '0.85rem 1rem', textAlign: 'center' }}>Bagi Hasil Jasa</th>
@@ -1652,17 +1652,17 @@ export const MechanicsView = () => {
               </thead>
               <tbody>
                 {mechanics.map((m) => (
-                  <tr key={m.id} style={{ borderBottom: '1px solid #1e293b', opacity: m.is_active ? 1 : 0.6 }}>
-                    <td style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#f8fafc' }}>
+                  <tr key={m.id} style={{ borderBottom: '1px solid #e2e8f0', opacity: m.is_active ? 1 : 0.6 }}>
+                    <td style={{ padding: '0.85rem 1rem', fontWeight: 700, color: '#0f172a' }}>
                       {m.name}
                     </td>
-                    <td style={{ padding: '0.85rem 1rem', color: '#94a3b8' }}>
+                    <td style={{ padding: '0.85rem 1rem', color: '#64748b' }}>
                       {m.phone || '-'}
                     </td>
                     <td style={{ padding: '0.85rem 1rem', textAlign: 'center' }}>
                       <span style={{
                         background: 'rgba(250, 204, 21, 0.15)',
-                        color: '#facc15',
+                        color: '#b45309',
                         padding: '0.2rem 0.5rem',
                         borderRadius: '4px',
                         fontWeight: 700,
@@ -1683,14 +1683,14 @@ export const MechanicsView = () => {
                           fontSize: '0.72rem',
                           fontWeight: 700,
                           background: m.is_active ? 'rgba(74, 222, 128, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                          color: m.is_active ? '#4ade80' : '#f87171',
+                          color: m.is_active ? '#15803d' : '#dc2626',
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '5px',
                         }}
                         title={m.is_active ? 'Klik untuk menonaktifkan status kerja' : 'Klik untuk mengaktifkan kembali'}
                       >
-                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: m.is_active ? '#4ade80' : '#f87171' }} />
+                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: m.is_active ? '#15803d' : '#dc2626' }} />
                         {m.is_active ? 'Aktif' : 'Nonaktif'}
                       </button>
                     </td>
@@ -1700,9 +1700,9 @@ export const MechanicsView = () => {
                           type="button"
                           onClick={() => handleOpenModal(m)}
                           style={{
-                            background: '#1e293b',
-                            border: '1px solid #334155',
-                            color: '#38bdf8',
+                            background: '#f1f5f9',
+                            border: '1px solid #cbd5e1',
+                            color: '#0284c7',
                             borderRadius: '6px',
                             width: '28px',
                             height: '28px',
@@ -1721,7 +1721,7 @@ export const MechanicsView = () => {
                           style={{
                             background: 'rgba(239, 68, 68, 0.12)',
                             border: '1px solid rgba(239, 68, 68, 0.3)',
-                            color: '#f87171',
+                            color: '#dc2626',
                             borderRadius: '6px',
                             width: '28px',
                             height: '28px',
@@ -1752,7 +1752,7 @@ export const MechanicsView = () => {
           left: 0,
           right: 0,
           bottom: 0,
-          background: 'rgba(5, 8, 15, 0.85)',
+          background: 'rgba(15, 23, 42, 0.45)',
           zIndex: 9999,
           display: 'flex',
           alignItems: 'center',
@@ -1760,21 +1760,21 @@ export const MechanicsView = () => {
           padding: '1rem',
         }}>
           <div style={{
-            background: '#0f172a',
-            border: '1px solid #334155',
+            background: '#ffffff',
+            border: '1px solid #cbd5e1',
             borderRadius: '14px',
             width: '100%',
             maxWidth: '420px',
             padding: '1.5rem',
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
                 {editingMechanic ? 'Edit Data Mekanik' : 'Tambah Mekanik Baru'}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
               >
                 <IoCloseOutline size={22} />
               </button>
@@ -1784,7 +1784,7 @@ export const MechanicsView = () => {
               <div style={{
                 background: 'rgba(239, 68, 68, 0.15)',
                 border: '1px solid #ef4444',
-                color: '#f87171',
+                color: '#dc2626',
                 padding: '0.65rem',
                 borderRadius: '6px',
                 fontSize: '0.8rem',
@@ -1829,7 +1829,7 @@ export const MechanicsView = () => {
                   onChange={(e) => setFormData({ ...formData, commission_rate: Number(e.target.value) })}
                   required
                 />
-                <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
                   Persentase acuan awal. Pada saat transaksi di kasir POS atau input jasa, komisi dapat langsung diisi nominal Rupiah (Rp) secara bebas tanpa terikat persen.
                 </span>
               </div>
@@ -1856,9 +1856,9 @@ export const MechanicsView = () => {
                   onClick={() => setShowModal(false)}
                   style={{
                     padding: '0.75rem 1rem',
-                    background: '#1e293b',
-                    color: '#94a3b8',
-                    border: '1px solid #334155',
+                    background: '#f1f5f9',
+                    color: '#64748b',
+                    border: '1px solid #cbd5e1',
                     borderRadius: '8px',
                     fontSize: '0.82rem',
                     cursor: 'pointer',
@@ -1880,7 +1880,7 @@ export const MechanicsView = () => {
           left: 0,
           right: 0,
           bottom: 0,
-          background: 'rgba(5, 8, 15, 0.85)',
+          background: 'rgba(15, 23, 42, 0.45)',
           zIndex: 9999,
           display: 'flex',
           alignItems: 'center',
@@ -1888,8 +1888,8 @@ export const MechanicsView = () => {
           padding: '1rem',
         }}>
           <div style={{
-            background: '#0f172a',
-            border: '1px solid #334155',
+            background: '#ffffff',
+            border: '1px solid #cbd5e1',
             borderRadius: '16px',
             width: '100%',
             maxWidth: '720px',
@@ -1897,19 +1897,19 @@ export const MechanicsView = () => {
             display: 'flex',
             flexDirection: 'column',
           }}>
-            <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid #1e293b', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
                   Rincian Servis: {selectedMechanicJobs.name}
                 </h3>
-                <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+                <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
                   {recapData?.period_label || `Periode ${recapData?.period}`} • Total {selectedMechanicJobs.jobs?.length || 0} Pekerjaan
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedMechanicJobs(null)}
-                style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
               >
                 <IoCloseOutline size={22} />
               </button>
@@ -1918,7 +1918,7 @@ export const MechanicsView = () => {
             <div style={{ padding: '1rem 1.25rem', overflowY: 'auto', flex: 1 }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid #1e293b', color: '#94a3b8', textAlign: 'left' }}>
+                  <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#64748b', textAlign: 'left' }}>
                     <th style={{ padding: '0.5rem' }}>No Nota</th>
                     <th style={{ padding: '0.5rem' }}>Motor / Plat</th>
                     <th style={{ padding: '0.5rem' }}>Jasa Servis</th>
@@ -1929,22 +1929,22 @@ export const MechanicsView = () => {
                 </thead>
                 <tbody>
                   {selectedMechanicJobs.jobs?.map((j, idx) => (
-                    <tr key={idx} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
-                      <td style={{ padding: '0.5rem', color: '#facc15', fontFamily: 'var(--font-mono)' }}>
+                    <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                      <td style={{ padding: '0.5rem', color: '#b45309', fontFamily: 'var(--font-mono)' }}>
                         {j.invoice_number}
                       </td>
-                      <td style={{ padding: '0.5rem', color: '#cbd5e1' }}>
+                      <td style={{ padding: '0.5rem', color: '#475569' }}>
                         {j.vehicle_plate !== '-' ? j.vehicle_plate : ''} {j.vehicle_model !== '-' ? `(${j.vehicle_model})` : ''}
                       </td>
-                      <td style={{ padding: '0.5rem', fontWeight: 600, color: '#f8fafc' }}>
+                      <td style={{ padding: '0.5rem', fontWeight: 600, color: '#0f172a' }}>
                         {j.service_name}
                       </td>
-                      <td style={{ padding: '0.5rem', textAlign: 'right', fontFamily: 'var(--font-mono)', color: '#f8fafc' }}>
+                      <td style={{ padding: '0.5rem', textAlign: 'right', fontFamily: 'var(--font-mono)', color: '#0f172a' }}>
                         Rp {Number(j.subtotal).toLocaleString('id-ID')}
                       </td>
-                      <td style={{ padding: '0.5rem', textAlign: 'right', fontFamily: 'var(--font-mono)', color: '#4ade80', fontWeight: 700 }}>
+                      <td style={{ padding: '0.5rem', textAlign: 'right', fontFamily: 'var(--font-mono)', color: '#15803d', fontWeight: 700 }}>
                         Rp {Number(j.commission).toLocaleString('id-ID')}{' '}
-                        <span style={{ fontSize: '0.72rem', color: '#facc15', fontWeight: 600 }}>
+                        <span style={{ fontSize: '0.72rem', color: '#b45309', fontWeight: 600 }}>
                           ({j.subtotal > 0 ? Math.round((Number(j.commission) / Number(j.subtotal)) * 100) : 0}%)
                         </span>
                       </td>
@@ -1957,7 +1957,7 @@ export const MechanicsView = () => {
                               style={{
                                 background: 'rgba(56, 189, 248, 0.12)',
                                 border: '1px solid rgba(56, 189, 248, 0.35)',
-                                color: '#38bdf8',
+                                color: '#0284c7',
                                 borderRadius: '4px',
                                 padding: '3px 7px',
                                 fontSize: '0.7rem',
@@ -1979,7 +1979,7 @@ export const MechanicsView = () => {
                               style={{
                                 background: 'transparent',
                                 border: '1px solid rgba(239, 68, 68, 0.3)',
-                                color: '#f87171',
+                                color: '#dc2626',
                                 borderRadius: '4px',
                                 padding: '3px 5px',
                                 fontSize: '0.7rem',
@@ -2003,16 +2003,16 @@ export const MechanicsView = () => {
               </table>
             </div>
 
-            <div style={{ padding: '1rem 1.25rem', borderTop: '1px solid #1e293b', background: '#0b1120', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: '1rem 1.25rem', borderTop: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Total Hak Komisi:</span>
-                <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#4ade80', fontFamily: 'var(--font-mono)' }}>
+                <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Total Hak Komisi:</span>
+                <div style={{ fontSize: '1.2rem', fontWeight: 900, color: '#15803d', fontFamily: 'var(--font-mono)' }}>
                   Rp {Number(selectedMechanicJobs.total_commission).toLocaleString('id-ID')}
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                 {!isSuperAdmin && (
-                  <span style={{ fontSize: '0.7rem', color: '#94a3b8', marginRight: '0.35rem' }}>
+                  <span style={{ fontSize: '0.7rem', color: '#64748b', marginRight: '0.35rem' }}>
                     Perubahan mekanik hanya dapat dilakukan oleh Admin / Owner
                   </span>
                 )}
@@ -2041,9 +2041,9 @@ export const MechanicsView = () => {
                   type="button"
                   onClick={() => setSelectedMechanicJobs(null)}
                   style={{
-                    background: '#1e293b',
-                    color: '#f8fafc',
-                    border: '1px solid #334155',
+                    background: '#f1f5f9',
+                    color: '#0f172a',
+                    border: '1px solid #cbd5e1',
                     padding: '0.5rem 1rem',
                     borderRadius: '6px',
                     fontSize: '0.8rem',
@@ -2081,7 +2081,7 @@ export const MechanicsView = () => {
             left: 0,
             right: 0,
             bottom: 0,
-            background: 'rgba(5, 8, 15, 0.88)',
+            background: 'rgba(15, 23, 42, 0.45)',
             zIndex: 10000,
             display: 'flex',
             alignItems: 'center',
@@ -2089,8 +2089,8 @@ export const MechanicsView = () => {
             padding: '1rem',
           }}>
             <div style={{
-              background: '#0f172a',
-              border: '1px solid #334155',
+              background: '#ffffff',
+              border: '1px solid #cbd5e1',
               borderRadius: '16px',
               width: '100%',
               maxWidth: '460px',
@@ -2105,7 +2105,7 @@ export const MechanicsView = () => {
                     borderRadius: '8px',
                     background: 'rgba(56, 189, 248, 0.15)',
                     border: '1px solid rgba(56, 189, 248, 0.35)',
-                    color: '#38bdf8',
+                    color: '#0284c7',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -2113,10 +2113,10 @@ export const MechanicsView = () => {
                     <IoPersonOutline size={18} />
                   </div>
                   <div>
-                    <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+                    <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
                       Ubah Mekanik Pengerjaan
                     </h3>
-                    <span style={{ fontSize: '0.72rem', color: '#38bdf8', fontWeight: 600 }}>
+                    <span style={{ fontSize: '0.72rem', color: '#0284c7', fontWeight: 600 }}>
                       Akses Khusus Admin / Owner
                     </span>
                   </div>
@@ -2124,7 +2124,7 @@ export const MechanicsView = () => {
                 <button
                   type="button"
                   onClick={() => setEditingJob(null)}
-                  style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
                 >
                   <IoCloseOutline size={22} />
                 </button>
@@ -2132,30 +2132,30 @@ export const MechanicsView = () => {
 
               {/* Ringkasan Item Nota (Read-only agar hitungan tarif tidak berubah) */}
               <div style={{
-                background: '#0b1120',
-                border: '1px solid #1e293b',
+                background: '#f8fafc',
+                border: '1px solid #e2e8f0',
                 borderRadius: '10px',
                 padding: '0.75rem 0.9rem',
                 marginBottom: '1rem',
                 fontSize: '0.78rem',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                  <span style={{ color: '#94a3b8' }}>No Nota:</span>
-                  <span style={{ color: '#facc15', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{editingJob.invoice_number}</span>
+                  <span style={{ color: '#64748b' }}>No Nota:</span>
+                  <span style={{ color: '#b45309', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{editingJob.invoice_number}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                  <span style={{ color: '#94a3b8' }}>Pekerjaan Jasa:</span>
-                  <span style={{ color: '#f8fafc', fontWeight: 700, textAlign: 'right' }}>{editingJob.service_name}</span>
+                  <span style={{ color: '#64748b' }}>Pekerjaan Jasa:</span>
+                  <span style={{ color: '#0f172a', fontWeight: 700, textAlign: 'right' }}>{editingJob.service_name}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                  <span style={{ color: '#94a3b8' }}>Tarif Jasa:</span>
-                  <span style={{ color: '#f8fafc', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
+                  <span style={{ color: '#64748b' }}>Tarif Jasa:</span>
+                  <span style={{ color: '#0f172a', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
                     Rp {jobPrice.toLocaleString('id-ID')}
                   </span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#94a3b8' }}>Mekanik Sebelumnya:</span>
-                  <span style={{ color: '#cbd5e1', fontWeight: 600 }}>{editJobSourceMechanic || '-'}</span>
+                  <span style={{ color: '#64748b' }}>Mekanik Sebelumnya:</span>
+                  <span style={{ color: '#475569', fontWeight: 600 }}>{editJobSourceMechanic || '-'}</span>
                 </div>
               </div>
 
@@ -2163,7 +2163,7 @@ export const MechanicsView = () => {
                 <div style={{
                   background: 'rgba(239, 68, 68, 0.15)',
                   border: '1px solid #ef4444',
-                  color: '#f87171',
+                  color: '#dc2626',
                   padding: '0.65rem',
                   borderRadius: '6px',
                   fontSize: '0.8rem',
@@ -2183,7 +2183,7 @@ export const MechanicsView = () => {
                       style={{
                         background: 'transparent',
                         border: 'none',
-                        color: '#38bdf8',
+                        color: '#0284c7',
                         fontSize: '0.72rem',
                         cursor: 'pointer',
                         fontWeight: 600,
@@ -2237,20 +2237,20 @@ export const MechanicsView = () => {
                   fontSize: '0.78rem',
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                    <span style={{ color: '#94a3b8' }}>Hak Komisi Mekanik ({previewRate}%):</span>
-                    <strong style={{ color: '#4ade80', fontFamily: 'var(--font-mono)' }}>
+                    <span style={{ color: '#64748b' }}>Hak Komisi Mekanik ({previewRate}%):</span>
+                    <strong style={{ color: '#15803d', fontFamily: 'var(--font-mono)' }}>
                       Rp {previewComm.toLocaleString('id-ID')}
                     </strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: '#94a3b8' }}>Laba Bersih Bengkel ({100 - previewRate}%):</span>
-                    <strong style={{ color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
+                    <span style={{ color: '#64748b' }}>Laba Bersih Bengkel ({100 - previewRate}%):</span>
+                    <strong style={{ color: '#0284c7', fontFamily: 'var(--font-mono)' }}>
                       Rp {previewWorkshop.toLocaleString('id-ID')}
                     </strong>
                   </div>
                 </div>
 
-                <p style={{ fontSize: '0.72rem', color: '#94a3b8', margin: '0 0 1rem 0', lineHeight: 1.4 }}>
+                <p style={{ fontSize: '0.72rem', color: '#64748b', margin: '0 0 1rem 0', lineHeight: 1.4 }}>
                   Riwayat nota, harga tarif, dan data transaksi lainnya tetap tersimpan utuh dan tidak akan hilang.
                 </p>
 
@@ -2277,9 +2277,9 @@ export const MechanicsView = () => {
                     onClick={() => setEditingJob(null)}
                     style={{
                       padding: '0.7rem 1rem',
-                      background: '#1e293b',
-                      color: '#94a3b8',
-                      border: '1px solid #334155',
+                      background: '#f1f5f9',
+                      color: '#64748b',
+                      border: '1px solid #cbd5e1',
                       borderRadius: '8px',
                       fontSize: '0.82rem',
                       cursor: 'pointer',
@@ -2302,7 +2302,7 @@ export const MechanicsView = () => {
           left: 0,
           right: 0,
           bottom: 0,
-          background: 'rgba(5, 8, 15, 0.85)',
+          background: 'rgba(15, 23, 42, 0.45)',
           zIndex: 9999,
           display: 'flex',
           alignItems: 'center',
@@ -2310,8 +2310,8 @@ export const MechanicsView = () => {
           padding: '1rem',
         }}>
           <div style={{
-            background: '#0f172a',
-            border: '1px solid #334155',
+            background: '#ffffff',
+            border: '1px solid #cbd5e1',
             borderRadius: '16px',
             width: '100%',
             maxWidth: '480px',
@@ -2324,10 +2324,10 @@ export const MechanicsView = () => {
                   <IoConstructOutline size={18} />
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
                     Input Jasa Manual Mekanik
                   </h3>
-                  <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                  <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
                     Catat pekerjaan jasa langsung ke rekapitulasi mekanik
                   </span>
                 </div>
@@ -2335,7 +2335,7 @@ export const MechanicsView = () => {
               <button
                 type="button"
                 onClick={() => setShowManualJobModal(false)}
-                style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
               >
                 <IoCloseOutline size={22} />
               </button>
@@ -2345,7 +2345,7 @@ export const MechanicsView = () => {
               <div style={{
                 background: 'rgba(239, 68, 68, 0.15)',
                 border: '1px solid #ef4444',
-                color: '#f87171',
+                color: '#dc2626',
                 padding: '0.65rem',
                 borderRadius: '6px',
                 fontSize: '0.8rem',
@@ -2366,7 +2366,7 @@ export const MechanicsView = () => {
                     style={{
                       background: 'transparent',
                       border: 'none',
-                      color: '#38bdf8',
+                      color: '#0284c7',
                       fontSize: '0.72rem',
                       cursor: 'pointer',
                       fontWeight: 600,
@@ -2441,7 +2441,7 @@ export const MechanicsView = () => {
                     onChange={(e) => setManualJobForm(prev => ({ ...prev, price: parseRupiahInput(e.target.value) }))}
                     required
                   />
-                  <span style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', fontSize: '0.75rem', color: '#60a5fa', fontWeight: 700, pointerEvents: 'none' }}>
+                  <span style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', fontSize: '0.75rem', color: '#0284c7', fontWeight: 700, pointerEvents: 'none' }}>
                     Rp
                   </span>
                 </div>
@@ -2498,20 +2498,20 @@ export const MechanicsView = () => {
                   fontSize: '0.78rem',
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                    <span style={{ color: '#94a3b8' }}>Tarif Jasa:</span>
-                    <strong style={{ color: '#facc15', fontFamily: 'var(--font-mono)' }}>
+                    <span style={{ color: '#64748b' }}>Tarif Jasa:</span>
+                    <strong style={{ color: '#b45309', fontFamily: 'var(--font-mono)' }}>
                       Rp {Number(manualJobForm.price).toLocaleString('id-ID')}
                     </strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                    <span style={{ color: '#94a3b8' }}>Hak Komisi Mekanik ({previewRate}%):</span>
-                    <strong style={{ color: '#4ade80', fontFamily: 'var(--font-mono)' }}>
+                    <span style={{ color: '#64748b' }}>Hak Komisi Mekanik ({previewRate}%):</span>
+                    <strong style={{ color: '#15803d', fontFamily: 'var(--font-mono)' }}>
                       Rp {commAmt.toLocaleString('id-ID')}
                     </strong>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid rgba(255, 255, 255, 0.1)', paddingTop: '4px', marginTop: '4px' }}>
-                    <span style={{ color: '#94a3b8' }}>Bagian Kas Bengkel ({100 - previewRate}%):</span>
-                    <strong style={{ color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #e2e8f0', paddingTop: '4px', marginTop: '4px' }}>
+                    <span style={{ color: '#64748b' }}>Bagian Kas Bengkel ({100 - previewRate}%):</span>
+                    <strong style={{ color: '#0284c7', fontFamily: 'var(--font-mono)' }}>
                       Rp {(Number(manualJobForm.price) - commAmt).toLocaleString('id-ID')}
                     </strong>
                   </div>
@@ -2543,9 +2543,9 @@ export const MechanicsView = () => {
                   onClick={() => setShowManualJobModal(false)}
                   style={{
                     padding: '0.75rem 1rem',
-                    background: '#1e293b',
-                    color: '#94a3b8',
-                    border: '1px solid #334155',
+                    background: '#f1f5f9',
+                    color: '#64748b',
+                    border: '1px solid #cbd5e1',
                     borderRadius: '8px',
                     fontSize: '0.82rem',
                     cursor: 'pointer',
@@ -2580,7 +2580,7 @@ export const MechanicsView = () => {
             left: 0,
             right: 0,
             bottom: 0,
-            background: 'rgba(5, 8, 15, 0.88)',
+            background: 'rgba(15, 23, 42, 0.45)',
             zIndex: 10000,
             display: 'flex',
             alignItems: 'center',
@@ -2588,8 +2588,8 @@ export const MechanicsView = () => {
             padding: '1rem',
           }}>
             <div style={{
-              background: '#0f172a',
-              border: '1px solid #334155',
+              background: '#ffffff',
+              border: '1px solid #cbd5e1',
               borderRadius: '16px',
               width: '100%',
               maxWidth: '470px',
@@ -2604,7 +2604,7 @@ export const MechanicsView = () => {
                     borderRadius: '8px',
                     background: isPay ? 'rgba(34, 197, 94, 0.16)' : 'rgba(239, 68, 68, 0.16)',
                     border: isPay ? '1px solid rgba(34, 197, 94, 0.35)' : '1px solid rgba(239, 68, 68, 0.35)',
-                    color: isPay ? '#4ade80' : '#f87171',
+                    color: isPay ? '#15803d' : '#dc2626',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -2612,10 +2612,10 @@ export const MechanicsView = () => {
                     <IoWalletOutline size={18} />
                   </div>
                   <div>
-                    <h3 style={{ fontSize: '1.02rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+                    <h3 style={{ fontSize: '1.02rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
                       {isPay ? 'Bayar / Potong Gaji Cashbon' : 'Catat Cashbon (Pinjam Uang)'}
                     </h3>
-                    <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                    <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
                       Buku utang pinjaman mekanik ke bos
                     </span>
                   </div>
@@ -2623,7 +2623,7 @@ export const MechanicsView = () => {
                 <button
                   type="button"
                   onClick={() => setShowCashbonModal(false)}
-                  style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}
                 >
                   <IoCloseOutline size={22} />
                 </button>
@@ -2642,9 +2642,9 @@ export const MechanicsView = () => {
                   style={{
                     padding: '0.55rem',
                     borderRadius: '8px',
-                    border: !isPay ? '1px solid #ef4444' : '1px solid #334155',
-                    background: !isPay ? 'rgba(239, 68, 68, 0.18)' : '#0b1120',
-                    color: !isPay ? '#fca5a5' : '#94a3b8',
+                    border: !isPay ? '1px solid #ef4444' : '1px solid #cbd5e1',
+                    background: !isPay ? 'rgba(239, 68, 68, 0.18)' : '#f8fafc',
+                    color: !isPay ? '#b91c1c' : '#64748b',
                     fontSize: '0.8rem',
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -2658,9 +2658,9 @@ export const MechanicsView = () => {
                   style={{
                     padding: '0.55rem',
                     borderRadius: '8px',
-                    border: isPay ? '1px solid #22c55e' : '1px solid #334155',
-                    background: isPay ? 'rgba(34, 197, 94, 0.18)' : '#0b1120',
-                    color: isPay ? '#86efac' : '#94a3b8',
+                    border: isPay ? '1px solid #22c55e' : '1px solid #cbd5e1',
+                    background: isPay ? 'rgba(34, 197, 94, 0.18)' : '#f8fafc',
+                    color: isPay ? '#15803d' : '#64748b',
                     fontSize: '0.8rem',
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -2674,7 +2674,7 @@ export const MechanicsView = () => {
                 <div style={{
                   background: 'rgba(239, 68, 68, 0.15)',
                   border: '1px solid #ef4444',
-                  color: '#f87171',
+                  color: '#dc2626',
                   padding: '0.65rem',
                   borderRadius: '6px',
                   fontSize: '0.8rem',
@@ -2711,16 +2711,16 @@ export const MechanicsView = () => {
                 {/* Info Sisa Utang & Tombol Cepat */}
                 {cashbonForm.mechanic_name && (
                   <div style={{
-                    background: '#0b1120',
-                    border: '1px solid #1e293b',
+                    background: '#f8fafc',
+                    border: '1px solid #e2e8f0',
                     borderRadius: '8px',
                     padding: '0.65rem 0.85rem',
                     marginBottom: '0.9rem',
                     fontSize: '0.78rem',
                   }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: isPay && currentDebt > 0 ? '0.5rem' : 0 }}>
-                      <span style={{ color: '#94a3b8' }}>Sisa Utang Saat Ini:</span>
-                      <strong style={{ color: currentDebt > 0 ? '#f87171' : '#4ade80', fontFamily: 'var(--font-mono)' }}>
+                      <span style={{ color: '#64748b' }}>Sisa Utang Saat Ini:</span>
+                      <strong style={{ color: currentDebt > 0 ? '#dc2626' : '#15803d', fontFamily: 'var(--font-mono)' }}>
                         Rp {currentDebt.toLocaleString('id-ID')}
                       </strong>
                     </div>
@@ -2738,7 +2738,7 @@ export const MechanicsView = () => {
                           style={{
                             background: 'rgba(34, 197, 94, 0.14)',
                             border: '1px solid rgba(34, 197, 94, 0.35)',
-                            color: '#4ade80',
+                            color: '#15803d',
                             borderRadius: '6px',
                             padding: '3px 8px',
                             fontSize: '0.72rem',
@@ -2761,7 +2761,7 @@ export const MechanicsView = () => {
                             style={{
                               background: 'rgba(56, 189, 248, 0.14)',
                               border: '1px solid rgba(56, 189, 248, 0.35)',
-                              color: '#38bdf8',
+                              color: '#0284c7',
                               borderRadius: '6px',
                               padding: '3px 8px',
                               fontSize: '0.72rem',
@@ -2791,7 +2791,7 @@ export const MechanicsView = () => {
                         onChange={(e) => setCashbonForm((prev) => ({ ...prev, amount: parseRupiahInput(e.target.value) }))}
                         required
                       />
-                      <span style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', fontSize: '0.75rem', color: '#60a5fa', fontWeight: 700, pointerEvents: 'none' }}>
+                      <span style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', fontSize: '0.75rem', color: '#0284c7', fontWeight: 700, pointerEvents: 'none' }}>
                         Rp
                       </span>
                     </div>
@@ -2831,8 +2831,8 @@ export const MechanicsView = () => {
                     display: 'flex',
                     justifyContent: 'space-between',
                   }}>
-                    <span style={{ color: '#94a3b8' }}>Sisa Utang Setelah Disimpan:</span>
-                    <strong style={{ color: projectedDebt > 0 ? '#f87171' : '#4ade80', fontFamily: 'var(--font-mono)' }}>
+                    <span style={{ color: '#64748b' }}>Sisa Utang Setelah Disimpan:</span>
+                    <strong style={{ color: projectedDebt > 0 ? '#dc2626' : '#15803d', fontFamily: 'var(--font-mono)' }}>
                       Rp {projectedDebt.toLocaleString('id-ID')}
                     </strong>
                   </div>
@@ -2861,9 +2861,9 @@ export const MechanicsView = () => {
                     onClick={() => setShowCashbonModal(false)}
                     style={{
                       padding: '0.72rem 1rem',
-                      background: '#1e293b',
-                      color: '#94a3b8',
-                      border: '1px solid #334155',
+                      background: '#f1f5f9',
+                      color: '#64748b',
+                      border: '1px solid #cbd5e1',
                       borderRadius: '8px',
                       fontSize: '0.82rem',
                       cursor: 'pointer',

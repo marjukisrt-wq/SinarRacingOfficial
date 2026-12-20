@@ -144,8 +144,8 @@ export const InventoryView = () => {
             width: '46px',
             height: '46px',
             borderRadius: '10px',
-            background: 'rgba(37, 99, 235, 0.15)',
-            color: '#60a5fa',
+            background: '#eff6ff',
+            color: '#2563eb',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -174,8 +174,8 @@ export const InventoryView = () => {
             width: '46px',
             height: '46px',
             borderRadius: '10px',
-            background: 'rgba(16, 185, 129, 0.15)',
-            color: '#34d399',
+            background: '#dcfce7',
+            color: '#15803d',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -185,7 +185,7 @@ export const InventoryView = () => {
           </div>
           <div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Total Stok Fisik</div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#34d399' }}>
+            <div style={{ fontSize: '1.4rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#15803d' }}>
               {formatNumber(totalStockCount)} <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-dim)' }}>unit</span>
             </div>
           </div>
@@ -193,7 +193,7 @@ export const InventoryView = () => {
 
         <div style={{
           background: 'var(--bg-card)',
-          border: `1px solid ${lowStockCount > 0 ? 'rgba(239, 68, 68, 0.4)' : 'var(--border-color)'}`,
+          border: `1px solid ${lowStockCount > 0 ? '#fecaca' : 'var(--border-color)'}`,
           borderRadius: '12px',
           padding: '1.1rem',
           display: 'flex',
@@ -204,8 +204,8 @@ export const InventoryView = () => {
             width: '46px',
             height: '46px',
             borderRadius: '10px',
-            background: 'rgba(239, 68, 68, 0.15)',
-            color: '#f87171',
+            background: '#fee2e2',
+            color: '#dc2626',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -215,7 +215,7 @@ export const InventoryView = () => {
           </div>
           <div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Stok Menipis / Kritis</div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: lowStockCount > 0 ? '#f87171' : 'var(--text-main)' }}>
+            <div style={{ fontSize: '1.4rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: lowStockCount > 0 ? '#dc2626' : 'var(--text-main)' }}>
               {lowStockCount} <span style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-dim)' }}>perlu kulakan</span>
             </div>
           </div>
@@ -307,8 +307,8 @@ export const InventoryView = () => {
               fontSize: '0.82rem',
               fontWeight: 700,
               background: onlyLowStock ? 'rgba(239, 68, 68, 0.2)' : 'var(--bg-input)',
-              border: `1px solid ${onlyLowStock ? '#ef4444' : 'var(--border-color)'}`,
-              color: onlyLowStock ? '#f87171' : 'var(--text-muted)',
+              border: `1px solid ${onlyLowStock ? '#dc2626' : 'var(--border-color)'}`,
+              color: onlyLowStock ? '#dc2626' : 'var(--text-muted)',
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
@@ -324,9 +324,9 @@ export const InventoryView = () => {
             onClick={() => setShowScannerModal(true)}
             style={{
               padding: '0.6rem 0.9rem',
-              background: '#1e293b',
-              border: '1px solid rgba(250, 204, 21, 0.4)',
-              color: '#facc15',
+              background: '#fffbeb',
+              border: '1px solid #fcd34d',
+              color: '#b45309',
               borderRadius: '8px',
               fontWeight: 700,
               fontSize: '0.85rem',
@@ -418,7 +418,7 @@ export const InventoryView = () => {
               displayedProducts.map((p) => {
                 const isLow = !p.is_service && p.stock <= (p.min_stock || 3);
                 return (
-                  <tr key={p.id} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                  <tr key={p.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
                     <td style={{ padding: '0.85rem 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                       {p.image_url ? (
                         <img
@@ -470,13 +470,13 @@ export const InventoryView = () => {
                       {formatCurrency(p.cost_price)}
                     </td>
 
-                    <td style={{ padding: '0.85rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#38bdf8' }}>
+                    <td style={{ padding: '0.85rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#0284c7' }}>
                       {formatCurrency(p.selling_price)}
                     </td>
 
                     <td style={{ padding: '0.85rem 1rem', textAlign: 'center' }}>
                       {p.is_service ? (
-                        <span style={{ color: '#c084fc', fontSize: '0.8rem', fontWeight: 700 }}>NON-STOK</span>
+                        <span style={{ color: '#7e22ce', fontSize: '0.8rem', fontWeight: 700 }}>NON-STOK</span>
                       ) : (
                         <span style={{
                           padding: '3px 8px',
@@ -484,8 +484,8 @@ export const InventoryView = () => {
                           fontFamily: 'var(--font-mono)',
                           fontWeight: 800,
                           fontSize: '0.82rem',
-                          background: isLow ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.15)',
-                          color: isLow ? '#f87171' : '#34d399',
+                          background: isLow ? '#fee2e2' : '#dcfce7',
+                          color: isLow ? '#dc2626' : '#15803d',
                         }}>
                           {p.stock} {p.unit || 'pcs'}
                         </span>
@@ -503,9 +503,9 @@ export const InventoryView = () => {
                             }}
                             style={{
                               padding: '4px 7px',
-                              background: 'rgba(250, 204, 21, 0.15)',
-                              color: '#facc15',
-                              border: '1px solid rgba(250, 204, 21, 0.35)',
+                              background: '#fffbeb',
+                              color: '#b45309',
+                              border: '1px solid #fcd34d',
                               borderRadius: '6px',
                               fontSize: '0.75rem',
                               fontWeight: 700,
@@ -526,9 +526,9 @@ export const InventoryView = () => {
                             onClick={() => setProductToRestock(p)}
                             style={{
                               padding: '4px 8px',
-                              background: isSuperAdmin ? 'rgba(59, 130, 246, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-                              color: isSuperAdmin ? '#60a5fa' : '#34d399',
-                              border: `1px solid ${isSuperAdmin ? 'rgba(59, 130, 246, 0.35)' : 'rgba(16, 185, 129, 0.3)'}`,
+                              background: isSuperAdmin ? '#eff6ff' : '#dcfce7',
+                              color: isSuperAdmin ? '#2563eb' : '#15803d',
+                              border: `1px solid ${isSuperAdmin ? '#bfdbfe' : '#86efac'}`,
                               borderRadius: '6px',
                               fontSize: '0.75rem',
                               fontWeight: 700,

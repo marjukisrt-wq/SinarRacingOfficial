@@ -950,10 +950,10 @@ export const PosView = () => {
                               width: '100px',
                               padding: '2px 6px 2px 22px',
                               fontSize: '0.78rem',
-                              background: '#1e293b',
-                              border: '1px solid #38bdf8',
+                              background: '#ffffff',
+                              border: '1px solid #0284c7',
                               borderRadius: '4px',
-                              color: '#38bdf8',
+                              color: '#0284c7',
                               fontWeight: 700,
                               fontFamily: 'var(--font-mono)',
                               outline: 'none',
@@ -990,9 +990,9 @@ export const PosView = () => {
                           type="button"
                           onClick={() => setEditingItemId(null)}
                           style={{
-                            background: '#334155',
-                            color: '#cbd5e1',
-                            border: 'none',
+                            background: '#f1f5f9',
+                            color: '#475569',
+                            border: '1px solid #cbd5e1',
                             borderRadius: '4px',
                             padding: '3px 6px',
                             fontSize: '0.74rem',
@@ -1018,12 +1018,12 @@ export const PosView = () => {
                         <span style={{ fontWeight: 700 }}>{formatCurrency(item.unit_price)}</span>
                         <span style={{
                           fontSize: '0.68rem',
-                          color: '#38bdf8',
-                          background: 'rgba(56, 189, 248, 0.1)',
+                          color: '#0284c7',
+                          background: '#f0f9ff',
                           padding: '1px 5px',
                           borderRadius: '4px',
                           fontWeight: 600,
-                          border: '1px solid rgba(56, 189, 248, 0.25)',
+                          border: '1px solid #bae6fd',
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '3px'
@@ -1036,7 +1036,7 @@ export const PosView = () => {
                   {item.is_service && (
                     <div style={{ marginTop: '0.35rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.35rem' }}>
-                        <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Mekanik:</span>
+                        <span style={{ fontSize: '0.7rem', color: '#64748b' }}>Mekanik:</span>
                         {customMechanicRows[item.cart_item_id || item.product_id] ? (
                           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                             <input
@@ -1048,10 +1048,10 @@ export const PosView = () => {
                                 updateCartItemMechanic(item.cart_item_id || item.product_id, null, val);
                               }}
                               style={{
-                                background: '#090d16',
-                                border: '1px solid #3b82f6',
+                                background: '#ffffff',
+                                border: '1px solid #2563eb',
                                 borderRadius: '4px',
-                                color: '#60a5fa',
+                                color: '#1d4ed8',
                                 fontSize: '0.72rem',
                                 padding: '2px 6px',
                                 width: '120px',
@@ -1062,9 +1062,9 @@ export const PosView = () => {
                               type="button"
                               onClick={() => setCustomMechanicRows(prev => ({ ...prev, [item.cart_item_id || item.product_id]: false }))}
                               style={{
-                                background: '#1e293b',
-                                border: '1px solid #334155',
-                                color: '#94a3b8',
+                                background: '#f1f5f9',
+                                border: '1px solid #cbd5e1',
+                                color: '#475569',
                                 borderRadius: '4px',
                                 padding: '2px 5px',
                                 fontSize: '0.68rem',
@@ -1099,10 +1099,11 @@ export const PosView = () => {
                                 }
                               }}
                               style={{
-                                background: '#090d16',
-                                border: '1px solid #334155',
+                                background: '#ffffff',
+                                border: '1px solid #cbd5e1',
                                 borderRadius: '4px',
-                                color: item.mechanic_name ? '#facc15' : '#94a3b8',
+                                color: item.mechanic_name ? '#b45309' : '#64748b',
+                                fontWeight: item.mechanic_name ? 700 : 500,
                                 fontSize: '0.72rem',
                                 padding: '2px 5px',
                                 outline: 'none',
@@ -1118,9 +1119,9 @@ export const PosView = () => {
                               type="button"
                               onClick={() => setCustomMechanicRows(prev => ({ ...prev, [item.cart_item_id || item.product_id]: true }))}
                               style={{
-                                background: '#1e293b',
-                                border: '1px solid #334155',
-                                color: '#94a3b8',
+                                background: '#f1f5f9',
+                                border: '1px solid #cbd5e1',
+                                color: '#475569',
                                 borderRadius: '4px',
                                 padding: '2px 5px',
                                 fontSize: '0.68rem',
@@ -1138,11 +1139,11 @@ export const PosView = () => {
                         {item.mechanic_name && (
                           <span style={{
                             fontSize: '0.68rem',
-                            color: '#38bdf8',
-                            background: 'rgba(56, 189, 248, 0.1)',
+                            color: '#0284c7',
+                            background: '#f0f9ff',
                             padding: '2px 6px',
                             borderRadius: '4px',
-                            border: '1px solid rgba(56, 189, 248, 0.25)',
+                            border: '1px solid #bae6fd',
                             fontWeight: 600,
                           }} title="Bagi hasil otomatis sesuai pengaturan admin">
                             {(item.mechanic_rate !== undefined && item.mechanic_rate !== null) ? item.mechanic_rate : 50}%
@@ -1239,9 +1240,9 @@ export const PosView = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '3px',
-                background: paymentMethod === 'CASH' ? 'rgba(16, 185, 129, 0.2)' : 'var(--bg-input)',
-                border: `1px solid ${paymentMethod === 'CASH' ? '#10b981' : 'var(--border-color)'}`,
-                color: paymentMethod === 'CASH' ? '#34d399' : 'var(--text-muted)',
+                background: paymentMethod === 'CASH' ? '#dcfce7' : 'var(--bg-input)',
+                border: `1px solid ${paymentMethod === 'CASH' ? '#16a34a' : 'var(--border-color)'}`,
+                color: paymentMethod === 'CASH' ? '#15803d' : 'var(--text-muted)',
               }}
             >
               <IoCashOutline /> Tunai
@@ -1259,9 +1260,9 @@ export const PosView = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '3px',
-                background: paymentMethod === 'QRIS' ? 'rgba(59, 130, 246, 0.2)' : 'var(--bg-input)',
-                border: `1px solid ${paymentMethod === 'QRIS' ? '#3b82f6' : 'var(--border-color)'}`,
-                color: paymentMethod === 'QRIS' ? '#60a5fa' : 'var(--text-muted)',
+                background: paymentMethod === 'QRIS' ? '#dbeafe' : 'var(--bg-input)',
+                border: `1px solid ${paymentMethod === 'QRIS' ? '#2563eb' : 'var(--border-color)'}`,
+                color: paymentMethod === 'QRIS' ? '#1d4ed8' : 'var(--text-muted)',
               }}
             >
               <IoQrCodeOutline /> QRIS
@@ -1279,9 +1280,9 @@ export const PosView = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '3px',
-                background: paymentMethod === 'TRANSFER' ? 'rgba(168, 85, 247, 0.2)' : 'var(--bg-input)',
-                border: `1px solid ${paymentMethod === 'TRANSFER' ? '#a855f7' : 'var(--border-color)'}`,
-                color: paymentMethod === 'TRANSFER' ? '#c084fc' : 'var(--text-muted)',
+                background: paymentMethod === 'TRANSFER' ? '#f3e8ff' : 'var(--bg-input)',
+                border: `1px solid ${paymentMethod === 'TRANSFER' ? '#7e22ce' : 'var(--border-color)'}`,
+                color: paymentMethod === 'TRANSFER' ? '#7e22ce' : 'var(--text-muted)',
               }}
             >
               <IoCardOutline /> Transfer
@@ -1338,7 +1339,7 @@ export const PosView = () => {
                       background: 'var(--bg-input)',
                       border: '1px solid var(--border-color)',
                       borderRadius: '6px',
-                      color: '#f8fafc',
+                      color: 'var(--text-main)',
                       fontSize: '0.88rem',
                       fontFamily: 'var(--font-mono)',
                       textAlign: 'right',
@@ -1347,14 +1348,14 @@ export const PosView = () => {
                     value={cashGiven ? formatRupiahInput(cashGiven) : ''}
                     onChange={(e) => setCashGiven(parseRupiahInput(e.target.value))}
                   />
-                  <span style={{ position: 'absolute', left: '7px', top: '50%', transform: 'translateY(-50%)', fontSize: '0.75rem', color: '#60a5fa', fontWeight: 700, pointerEvents: 'none' }}>
+                  <span style={{ position: 'absolute', left: '7px', top: '50%', transform: 'translateY(-50%)', fontSize: '0.75rem', color: '#2563eb', fontWeight: 700, pointerEvents: 'none' }}>
                     Rp
                   </span>
                 </div>
               </div>
 
               {Number(cashGiven) > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: '#34d399', fontWeight: 700 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: '#15803d', fontWeight: 700 }}>
                   <span>Kembalian:</span>
                   <span style={{ fontFamily: 'var(--font-mono)' }}>{formatCurrency(changeDue)}</span>
                 </div>
@@ -1364,8 +1365,8 @@ export const PosView = () => {
 
           {/* FORM UANG TITIP / DP (MOTOR DITINGGAL) */}
           <div style={{
-            background: 'rgba(245, 158, 11, 0.08)',
-            border: '1px solid rgba(245, 158, 11, 0.35)',
+            background: '#fffbeb',
+            border: '1px solid #fcd34d',
             borderRadius: '8px',
             padding: '0.6rem 0.7rem',
             marginTop: '0.75rem',
@@ -1373,7 +1374,7 @@ export const PosView = () => {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.35rem' }}>
               <div>
-                <div style={{ fontSize: '0.8rem', color: '#fbbf24', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <div style={{ fontSize: '0.8rem', color: '#b45309', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '5px' }}>
                   <IoWalletOutline size={15} /> Uang Titip / DP:
                 </div>
                 <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)' }}>
@@ -1389,10 +1390,10 @@ export const PosView = () => {
                   style={{
                     width: '100%',
                     padding: '4px 8px 4px 28px',
-                    background: 'var(--bg-input)',
-                    border: '1px solid rgba(245, 158, 11, 0.5)',
+                    background: '#ffffff',
+                    border: '1px solid #f59e0b',
                     borderRadius: '6px',
-                    color: '#fef08a',
+                    color: '#b45309',
                     fontSize: '0.88rem',
                     fontFamily: 'var(--font-mono)',
                     textAlign: 'right',
@@ -1401,7 +1402,7 @@ export const PosView = () => {
                   value={deposit ? formatRupiahInput(deposit) : ''}
                   onChange={(e) => setDeposit(parseRupiahInput(e.target.value))}
                 />
-                <span style={{ position: 'absolute', left: '7px', top: '50%', transform: 'translateY(-50%)', fontSize: '0.75rem', color: '#fbbf24', fontWeight: 800, pointerEvents: 'none' }}>
+                <span style={{ position: 'absolute', left: '7px', top: '50%', transform: 'translateY(-50%)', fontSize: '0.75rem', color: '#b45309', fontWeight: 800, pointerEvents: 'none' }}>
                   Rp
                 </span>
               </div>
@@ -1418,10 +1419,10 @@ export const PosView = () => {
                     flex: 1,
                     padding: '2px 3px',
                     fontSize: '0.67rem',
-                    background: deposit === amt ? '#f59e0b' : 'rgba(245, 158, 11, 0.15)',
-                    border: '1px solid rgba(245, 158, 11, 0.4)',
+                    background: deposit === amt ? '#f59e0b' : '#ffffff',
+                    border: '1px solid #fcd34d',
                     borderRadius: '4px',
-                    color: deposit === amt ? '#000' : '#fbbf24',
+                    color: deposit === amt ? '#fff' : '#b45309',
                     fontWeight: 700,
                     cursor: 'pointer',
                   }}
@@ -1436,10 +1437,10 @@ export const PosView = () => {
                   style={{
                     padding: '2px 6px',
                     fontSize: '0.67rem',
-                    background: 'rgba(239, 68, 68, 0.15)',
-                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    background: '#fef2f2',
+                    border: '1px solid #fecaca',
                     borderRadius: '4px',
-                    color: '#f87171',
+                    color: '#dc2626',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -1459,11 +1460,11 @@ export const PosView = () => {
                 alignItems: 'center',
                 marginTop: '0.45rem',
                 paddingTop: '0.45rem',
-                borderTop: '1px dashed rgba(245, 158, 11, 0.25)',
+                borderTop: '1px dashed #fcd34d',
                 fontSize: '0.78rem'
               }}>
                 <span style={{ color: 'var(--text-muted)' }}>Sisa Kekurangan Tagihan:</span>
-                <span style={{ color: '#38bdf8', fontFamily: 'var(--font-mono)', fontWeight: 800 }}>
+                <span style={{ color: '#0284c7', fontFamily: 'var(--font-mono)', fontWeight: 800 }}>
                   {formatCurrency(remainingDue)}
                 </span>
               </div>
@@ -1479,9 +1480,9 @@ export const PosView = () => {
               style={{
                 width: '100%',
                 padding: '0.65rem 0.75rem',
-                background: 'rgba(245, 158, 11, 0.12)',
+                background: '#fffbeb',
                 border: '1px solid #f59e0b',
-                color: '#fbbf24',
+                color: '#b45309',
                 borderRadius: '8px',
                 fontWeight: 700,
                 fontSize: '0.82rem',
@@ -1621,10 +1622,10 @@ export const PosView = () => {
                 alignItems: 'center',
                 gap: '0.45rem',
                 padding: '0.45rem 0.85rem',
-                background: drafts.length > 0 ? 'rgba(59, 130, 246, 0.2)' : 'var(--bg-card)',
+                background: drafts.length > 0 ? '#eff6ff' : 'var(--bg-card)',
                 border: `1px solid ${drafts.length > 0 ? '#3b82f6' : 'var(--border-color)'}`,
                 borderRadius: '8px',
-                color: drafts.length > 0 ? '#60a5fa' : 'var(--text-muted)',
+                color: drafts.length > 0 ? '#2563eb' : 'var(--text-muted)',
                 fontWeight: 700,
                 fontSize: '0.82rem',
                 cursor: 'pointer',
@@ -1634,8 +1635,8 @@ export const PosView = () => {
               <IoTimeOutline size={18} />
               <span>Antrean Motor Ditinggal</span>
               <span style={{
-                background: drafts.length > 0 ? '#2563eb' : 'rgba(255, 255, 255, 0.12)',
-                color: '#fff',
+                background: drafts.length > 0 ? '#2563eb' : '#cbd5e1',
+                color: drafts.length > 0 ? '#fff' : '#475569',
                 fontSize: '0.72rem',
                 padding: '1px 6px',
                 borderRadius: '99px',
@@ -1652,13 +1653,13 @@ export const PosView = () => {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              background: 'rgba(234, 179, 8, 0.12)',
-              border: '1px solid rgba(234, 179, 8, 0.35)',
+              background: '#fffbeb',
+              border: '1px solid #fcd34d',
               borderRadius: '8px',
               padding: '0.5rem 0.85rem',
               marginBottom: '0.75rem',
               fontSize: '0.82rem',
-              color: '#fde047',
+              color: '#b45309',
               flexWrap: 'wrap',
               gap: '0.5rem'
             }}>
@@ -1667,7 +1668,7 @@ export const PosView = () => {
                   <IoTimeOutline size={15} /> Mode Antrean Motor:
                 </strong> {vehiclePlate || 'Tanpa Plat'} {vehicleModel ? `(${vehicleModel})` : ''} - {customerName}
                 {depositNum > 0 && (
-                  <span style={{ marginLeft: '8px', background: 'rgba(16, 185, 129, 0.2)', color: '#34d399', padding: '2px 7px', borderRadius: '4px', fontWeight: 700, border: '1px solid rgba(16, 185, 129, 0.3)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <span style={{ marginLeft: '8px', background: '#dcfce7', color: '#15803d', padding: '2px 7px', borderRadius: '4px', fontWeight: 700, border: '1px solid #86efac', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                     <IoWalletOutline size={13} /> Sudah Titip DP: {formatCurrency(depositNum)} (Sisa: {formatCurrency(remainingDue)})
                   </span>
                 )}
@@ -1766,23 +1767,23 @@ export const PosView = () => {
               {isDeviceOnline ? (
                 offlineCount > 0 ? (
                   <>
-                    <IoSyncOutline className="spin" size={18} style={{ color: '#eab308' }} />
-                    <span style={{ color: '#fef08a', fontWeight: 600 }}>
+                    <IoSyncOutline className="spin" size={18} style={{ color: '#d97706' }} />
+                    <span style={{ color: '#b45309', fontWeight: 600 }}>
                       Online • <strong>{offlineCount} transaksi offline</strong> menunggu sinkronisasi
                     </span>
                   </>
                 ) : (
                   <>
-                    <IoCloudDoneOutline size={18} style={{ color: '#4ade80' }} />
-                    <span style={{ color: '#86efac', fontWeight: 600 }}>
+                    <IoCloudDoneOutline size={18} style={{ color: '#16a34a' }} />
+                    <span style={{ color: '#15803d', fontWeight: 600 }}>
                       Sistem Kasir Online • Terhubung ke Server Cloud
                     </span>
                   </>
                 )
               ) : (
                 <>
-                  <IoCloudOfflineOutline size={18} style={{ color: '#f87171' }} />
-                  <span style={{ color: '#fca5a5', fontWeight: 700 }}>
+                  <IoCloudOfflineOutline size={18} style={{ color: '#dc2626' }} />
+                  <span style={{ color: '#dc2626', fontWeight: 700 }}>
                     Mode Offline Aktif • Transaksi kasir & cetak struk tetap berfungsi normal
                   </span>
                 </>
@@ -1835,9 +1836,9 @@ export const PosView = () => {
                 setScannerOpen(true);
               }}
               style={{
-                background: '#1e293b',
-                color: '#facc15',
-                border: '1px solid rgba(250, 204, 21, 0.4)',
+                background: '#fffbeb',
+                color: '#b45309',
+                border: '1px solid #fcd34d',
                 borderRadius: '8px',
                 padding: '0.65rem 0.85rem',
                 fontSize: '0.82rem',
@@ -2016,14 +2017,14 @@ export const PosView = () => {
         <div className="modal-overlay">
           <div className="modal-content" style={{ maxWidth: '420px', padding: '1.25rem' }}>
             <div className="modal-header" style={{ marginBottom: '0.85rem' }}>
-              <h3 style={{ fontSize: '1.05rem', display: 'flex', alignItems: 'center', gap: '0.45rem', color: manualIsService ? '#c084fc' : '#fbbf24' }}>
+              <h3 style={{ fontSize: '1.05rem', display: 'flex', alignItems: 'center', gap: '0.45rem', color: manualIsService ? '#7e22ce' : '#b45309' }}>
                 {manualIsService ? (
                   <>
-                    <IoConstructOutline color="#c084fc" size={20} /> Input Jasa / Ongkos
+                    <IoConstructOutline color="#7e22ce" size={20} /> Input Jasa / Ongkos
                   </>
                 ) : (
                   <>
-                    <IoCubeOutline color="#fbbf24" size={20} /> Input Part Luar
+                    <IoCubeOutline color="#b45309" size={20} /> Input Part Luar
                   </>
                 )}
               </h3>
@@ -2050,9 +2051,9 @@ export const PosView = () => {
                       borderRadius: '6px',
                       fontSize: '0.78rem',
                       fontWeight: 700,
-                      background: manualIsService ? 'rgba(168, 85, 247, 0.2)' : 'var(--bg-input)',
-                      border: `1px solid ${manualIsService ? '#a855f7' : 'var(--border-color)'}`,
-                      color: manualIsService ? '#c084fc' : 'var(--text-muted)',
+                      background: manualIsService ? '#f3e8ff' : 'var(--bg-input)',
+                      border: `1px solid ${manualIsService ? '#9333ea' : 'var(--border-color)'}`,
+                      color: manualIsService ? '#7e22ce' : 'var(--text-muted)',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -2070,9 +2071,9 @@ export const PosView = () => {
                       borderRadius: '6px',
                       fontSize: '0.78rem',
                       fontWeight: 700,
-                      background: !manualIsService ? 'rgba(245, 158, 11, 0.2)' : 'var(--bg-input)',
-                      border: `1px solid ${!manualIsService ? '#f59e0b' : 'var(--border-color)'}`,
-                      color: !manualIsService ? '#fbbf24' : 'var(--text-muted)',
+                      background: !manualIsService ? '#fffbeb' : 'var(--bg-input)',
+                      border: `1px solid ${!manualIsService ? '#d97706' : 'var(--border-color)'}`,
+                      color: !manualIsService ? '#b45309' : 'var(--text-muted)',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -2145,7 +2146,7 @@ export const PosView = () => {
                       style={{
                         background: 'transparent',
                         border: 'none',
-                        color: '#38bdf8',
+                        color: '#0284c7',
                         fontSize: '0.72rem',
                         cursor: 'pointer',
                         fontWeight: 600,
@@ -2230,8 +2231,8 @@ export const PosView = () => {
         <div className="modal-overlay">
           <div className="modal-content" style={{ maxWidth: '560px', padding: '1.25rem' }}>
             <div className="modal-header" style={{ marginBottom: '0.85rem' }}>
-              <h3 style={{ fontSize: '1.05rem', display: 'flex', alignItems: 'center', gap: '0.45rem', color: '#60a5fa' }}>
-                <IoTimeOutline color="#60a5fa" size={20} /> Antrean Motor Ditinggal ({drafts.length})
+              <h3 style={{ fontSize: '1.05rem', display: 'flex', alignItems: 'center', gap: '0.45rem', color: '#2563eb' }}>
+                <IoTimeOutline color="#2563eb" size={20} /> Antrean Motor Ditinggal ({drafts.length})
               </h3>
               <button className="modal-close-btn" onClick={() => setShowDraftsModal(false)}>
                 <IoCloseCircleOutline size={22} />
@@ -2243,7 +2244,7 @@ export const PosView = () => {
             </p>
 
             {drafts.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: 'var(--text-muted)', background: 'rgba(255,255,255,0.02)', borderRadius: '8px' }}>
+              <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: 'var(--text-muted)', background: '#f8fafc', borderRadius: '8px' }}>
                 Tidak ada antrean motor yang sedang ditinggal saat ini.
               </div>
             ) : (
@@ -2255,7 +2256,7 @@ export const PosView = () => {
                       key={dId}
                       style={{
                         background: 'var(--bg-card)',
-                        border: activeDraftId === dId ? '1px solid #eab308' : '1px solid var(--border-color)',
+                        border: activeDraftId === dId ? '1px solid #d97706' : '1px solid var(--border-color)',
                         borderRadius: '8px',
                         padding: '0.75rem 0.85rem',
                         display: 'flex',
@@ -2266,9 +2267,9 @@ export const PosView = () => {
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                           <span style={{
-                            background: '#1e293b',
-                            border: '1px solid #475569',
-                            color: '#f8fafc',
+                            background: '#f1f5f9',
+                            border: '1px solid #cbd5e1',
+                            color: '#0f172a',
                             fontWeight: 800,
                             fontSize: '0.82rem',
                             padding: '2px 8px',
@@ -2294,13 +2295,13 @@ export const PosView = () => {
 
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '4px', paddingTop: '6px', borderTop: '1px dashed var(--border-color)' }}>
                         <div>
-                          <div style={{ fontWeight: 800, color: '#38bdf8', fontSize: '0.9rem', fontFamily: 'var(--font-mono)' }}>
+                          <div style={{ fontWeight: 800, color: '#0284c7', fontSize: '0.9rem', fontFamily: 'var(--font-mono)' }}>
                             {formatCurrency(draft.total_amount)}
                           </div>
                           {Number(draft.cash_given) > 0 ? (
-                            <div style={{ fontSize: '0.72rem', color: '#fbbf24', marginTop: '2px' }}>
+                            <div style={{ fontSize: '0.72rem', color: '#b45309', marginTop: '2px' }}>
                               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}><IoWalletOutline size={12} /> Titip DP: {formatCurrency(draft.cash_given)}</span>
-                              <span style={{ marginLeft: '6px', color: '#38bdf8', fontWeight: 700 }}>
+                              <span style={{ marginLeft: '6px', color: '#0284c7', fontWeight: 700 }}>
                                 (Sisa: {formatCurrency(Math.max(0, Number(draft.total_amount) - Number(draft.cash_given)))})
                               </span>
                             </div>

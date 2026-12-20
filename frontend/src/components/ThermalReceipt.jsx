@@ -85,8 +85,8 @@ export const ThermalReceipt = ({ transaction, store, onClose }) => {
     <div className="modal-overlay">
       <div className="modal-content" style={{ maxWidth: '420px', padding: '1.25rem' }}>
         <div className="modal-header" style={{ marginBottom: '0.85rem' }}>
-          <h3 style={{ fontSize: '1.05rem', display: 'flex', alignItems: 'center', gap: '0.5rem', color: isDraft ? '#fbbf24' : '#38bdf8' }}>
-            <IoPrintOutline color={isDraft ? '#fbbf24' : '#38bdf8'} />
+          <h3 style={{ fontSize: '1.05rem', display: 'flex', alignItems: 'center', gap: '0.5rem', color: isDraft ? '#b45309' : '#0284c7' }}>
+            <IoPrintOutline color={isDraft ? '#b45309' : '#0284c7'} />
             {isDraft ? 'Tanda Terima Motor Ditinggal (Draft)' : 'Struk Pembayaran'}
           </h3>
           <button className="modal-close-btn" onClick={onClose}>
@@ -351,9 +351,9 @@ export const ThermalReceipt = ({ transaction, store, onClose }) => {
             onClick={handleStandardPrint}
             style={{
               padding: '0.75rem 0.5rem',
-              background: '#1e293b',
-              border: '1px solid #334155',
-              color: '#f8fafc',
+              background: '#f1f5f9',
+              border: '1px solid #cbd5e1',
+              color: '#0f172a',
               borderRadius: '8px',
               fontWeight: 700,
               fontSize: '0.85rem',

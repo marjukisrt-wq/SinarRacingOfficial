@@ -437,28 +437,28 @@ export const TransactionsView = ({ onNavigateToPos }) => {
             onClick={() => setPeriodFilter('today')}
             style={{
               background: periodFilter === 'today' 
-                ? 'linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(30, 41, 59, 0.9))' 
+                ? 'linear-gradient(135deg, #eff6ff, #ffffff)' 
                 : 'var(--bg-card)',
-              border: periodFilter === 'today' ? '2px solid #3b82f6' : '1px solid var(--border-color)',
+              border: periodFilter === 'today' ? '2px solid #2563eb' : '1px solid var(--border-color)',
               borderRadius: '12px',
               padding: '1rem 1.15rem',
               cursor: 'pointer',
               transition: 'all 0.2s ease',
               position: 'relative',
-              boxShadow: periodFilter === 'today' ? '0 4px 14px rgba(59, 130, 246, 0.3)' : 'none',
+              boxShadow: periodFilter === 'today' ? '0 4px 14px rgba(37, 99, 235, 0.14)' : 'var(--shadow-sm)',
             }}
             title="Klik untuk filter transaksi Hari Ini"
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#93c5fd', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#2563eb', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 Omzet Hari Ini
               </span>
               <div style={{
                 width: '32px',
                 height: '32px',
                 borderRadius: '8px',
-                background: 'rgba(59, 130, 246, 0.2)',
-                color: '#60a5fa',
+                background: '#dbeafe',
+                color: '#2563eb',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -467,12 +467,12 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                 <IoTodayOutline />
               </div>
             </div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#34d399', fontFamily: 'var(--font-mono)', marginBottom: '0.2rem' }}>
+            <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#15803d', fontFamily: 'var(--font-mono)', marginBottom: '0.2rem' }}>
               {formatCurrency(todayOmzet)}
             </div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
               <span>{currentParts.date} {MONTH_NAMES[currentParts.month]}</span>
-              <span style={{ color: '#93c5fd', fontWeight: 600 }}>{todayTx.length} Transaksi</span>
+              <span style={{ color: '#2563eb', fontWeight: 600 }}>{todayTx.length} Transaksi</span>
             </div>
 
             {/* Pemisahan Keuntungan Jasa vs Sparepart Hari Ini */}
@@ -481,18 +481,18 @@ export const TransactionsView = ({ onNavigateToPos }) => {
               flexDirection: 'column',
               gap: '2px',
               paddingTop: '6px',
-              borderTop: '1px dashed rgba(255, 255, 255, 0.1)',
+              borderTop: '1px dashed var(--border-color)',
               fontSize: '0.72rem'
             }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#fde047', fontWeight: 700 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#b45309', fontWeight: 700 }}>
                 <span>Total Laba:</span>
                 <span style={{ fontFamily: 'var(--font-mono)' }}>{formatCurrency(todayStats.totalProfit)}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#c084fc', alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#7e22ce', alignItems: 'center' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><IoConstructOutline size={13} /> Keuntungan Jasa:</span>
                 <span style={{ fontFamily: 'var(--font-mono)' }}>{formatCurrency(todayStats.profitJasa)}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#38bdf8', alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#0284c7', alignItems: 'center' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><IoCubeOutline size={13} /> Keuntungan Part:</span>
                 <span style={{ fontFamily: 'var(--font-mono)' }}>{formatCurrency(todayStats.profitSparepart)}</span>
               </div>
@@ -504,28 +504,28 @@ export const TransactionsView = ({ onNavigateToPos }) => {
             onClick={() => setPeriodFilter('month')}
             style={{
               background: periodFilter === 'month' 
-                ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(30, 41, 59, 0.9))' 
+                ? 'linear-gradient(135deg, #f0fdf4, #ffffff)' 
                 : 'var(--bg-card)',
-              border: periodFilter === 'month' ? '2px solid #10b981' : '1px solid var(--border-color)',
+              border: periodFilter === 'month' ? '2px solid #16a34a' : '1px solid var(--border-color)',
               borderRadius: '12px',
               padding: '1rem 1.15rem',
               cursor: 'pointer',
               transition: 'all 0.2s ease',
               position: 'relative',
-              boxShadow: periodFilter === 'month' ? '0 4px 14px rgba(16, 185, 129, 0.3)' : 'none',
+              boxShadow: periodFilter === 'month' ? '0 4px 14px rgba(22, 163, 74, 0.14)' : 'var(--shadow-sm)',
             }}
             title="Klik untuk filter transaksi Bulan Ini"
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6ee7b7', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#15803d', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 Omzet Bulan Ini
               </span>
               <div style={{
                 width: '32px',
                 height: '32px',
                 borderRadius: '8px',
-                background: 'rgba(16, 185, 129, 0.2)',
-                color: '#34d399',
+                background: '#dcfce7',
+                color: '#15803d',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -534,12 +534,12 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                 <IoCalendarOutline />
               </div>
             </div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#34d399', fontFamily: 'var(--font-mono)', marginBottom: '0.2rem' }}>
+            <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#15803d', fontFamily: 'var(--font-mono)', marginBottom: '0.2rem' }}>
               {formatCurrency(monthOmzet)}
             </div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
               <span>{MONTH_NAMES[currentParts.month]} {currentParts.year}</span>
-              <span style={{ color: '#6ee7b7', fontWeight: 600 }}>{monthTx.length} Transaksi</span>
+              <span style={{ color: '#15803d', fontWeight: 600 }}>{monthTx.length} Transaksi</span>
             </div>
 
             {/* Pemisahan Keuntungan Jasa vs Sparepart Bulan Ini */}
@@ -548,18 +548,18 @@ export const TransactionsView = ({ onNavigateToPos }) => {
               flexDirection: 'column',
               gap: '2px',
               paddingTop: '6px',
-              borderTop: '1px dashed rgba(255, 255, 255, 0.1)',
+              borderTop: '1px dashed var(--border-color)',
               fontSize: '0.72rem'
             }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#fde047', fontWeight: 700 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#b45309', fontWeight: 700 }}>
                 <span>Total Laba:</span>
                 <span style={{ fontFamily: 'var(--font-mono)' }}>{formatCurrency(monthStats.totalProfit)}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#c084fc', alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#7e22ce', alignItems: 'center' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><IoConstructOutline size={13} /> Keuntungan Jasa:</span>
                 <span style={{ fontFamily: 'var(--font-mono)' }}>{formatCurrency(monthStats.profitJasa)}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#38bdf8', alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#0284c7', alignItems: 'center' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><IoCubeOutline size={13} /> Keuntungan Part:</span>
                 <span style={{ fontFamily: 'var(--font-mono)' }}>{formatCurrency(monthStats.profitSparepart)}</span>
               </div>
@@ -571,28 +571,28 @@ export const TransactionsView = ({ onNavigateToPos }) => {
             onClick={() => setPeriodFilter('year')}
             style={{
               background: periodFilter === 'year' 
-                ? 'linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(30, 41, 59, 0.9))' 
+                ? 'linear-gradient(135deg, #f5f3ff, #ffffff)' 
                 : 'var(--bg-card)',
-              border: periodFilter === 'year' ? '2px solid #8b5cf6' : '1px solid var(--border-color)',
+              border: periodFilter === 'year' ? '2px solid #7c3aed' : '1px solid var(--border-color)',
               borderRadius: '12px',
               padding: '1rem 1.15rem',
               cursor: 'pointer',
               transition: 'all 0.2s ease',
               position: 'relative',
-              boxShadow: periodFilter === 'year' ? '0 4px 14px rgba(139, 92, 246, 0.3)' : 'none',
+              boxShadow: periodFilter === 'year' ? '0 4px 14px rgba(124, 58, 237, 0.14)' : 'var(--shadow-sm)',
             }}
             title="Klik untuk filter transaksi Tahun Ini"
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#c4b5fd', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6d28d9', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                 Omzet Tahun Ini
               </span>
               <div style={{
                 width: '32px',
                 height: '32px',
                 borderRadius: '8px',
-                background: 'rgba(139, 92, 246, 0.2)',
-                color: '#a78bfa',
+                background: '#ede9fe',
+                color: '#7c3aed',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -601,12 +601,12 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                 <IoStatsChartOutline />
               </div>
             </div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#34d399', fontFamily: 'var(--font-mono)', marginBottom: '0.2rem' }}>
+            <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#15803d', fontFamily: 'var(--font-mono)', marginBottom: '0.2rem' }}>
               {formatCurrency(yearOmzet)}
             </div>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
               <span>Tahun {currentParts.year}</span>
-              <span style={{ color: '#c4b5fd', fontWeight: 600 }}>{yearTx.length} Transaksi</span>
+              <span style={{ color: '#6d28d9', fontWeight: 600 }}>{yearTx.length} Transaksi</span>
             </div>
 
             {/* Pemisahan Keuntungan Jasa vs Sparepart Tahun Ini */}
@@ -615,18 +615,18 @@ export const TransactionsView = ({ onNavigateToPos }) => {
               flexDirection: 'column',
               gap: '2px',
               paddingTop: '6px',
-              borderTop: '1px dashed rgba(255, 255, 255, 0.1)',
+              borderTop: '1px dashed var(--border-color)',
               fontSize: '0.72rem'
             }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#fde047', fontWeight: 700 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#b45309', fontWeight: 700 }}>
                 <span>Total Laba:</span>
                 <span style={{ fontFamily: 'var(--font-mono)' }}>{formatCurrency(yearStats.totalProfit)}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#c084fc', alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#7e22ce', alignItems: 'center' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><IoConstructOutline size={13} /> Keuntungan Jasa:</span>
                 <span style={{ fontFamily: 'var(--font-mono)' }}>{formatCurrency(yearStats.profitJasa)}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#38bdf8', alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#0284c7', alignItems: 'center' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><IoCubeOutline size={13} /> Keuntungan Part:</span>
                 <span style={{ fontFamily: 'var(--font-mono)' }}>{formatCurrency(yearStats.profitSparepart)}</span>
               </div>
@@ -653,8 +653,8 @@ export const TransactionsView = ({ onNavigateToPos }) => {
             width: '46px',
             height: '46px',
             borderRadius: '10px',
-            background: 'rgba(59, 130, 246, 0.15)',
-            color: '#60a5fa',
+            background: '#eff6ff',
+            color: '#2563eb',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -668,7 +668,7 @@ export const TransactionsView = ({ onNavigateToPos }) => {
             </h3>
             <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
               Menampilkan {finalFilteredTx.length} catatan ({getPeriodLabel()})
-              {safeDrafts.length > 0 && <span style={{ color: '#fbbf24', marginLeft: '6px', fontWeight: 700 }}>• {safeDrafts.length} motor dalam pengerjaan (Draft)</span>}
+              {safeDrafts.length > 0 && <span style={{ color: '#b45309', marginLeft: '6px', fontWeight: 700 }}>• {safeDrafts.length} motor dalam pengerjaan (Draft)</span>}
             </p>
           </div>
         </div>
@@ -686,7 +686,7 @@ export const TransactionsView = ({ onNavigateToPos }) => {
             <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
               {isSuperAdmin ? `OMZET LUNAS` : 'STATUS DATA'}
             </div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#34d399', fontFamily: 'var(--font-mono)' }}>
+            <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#15803d', fontFamily: 'var(--font-mono)' }}>
               {isSuperAdmin ? formatCurrency(currentPeriodOmzet) : `${completedTransactions.length} Transaksi Lunas`}
             </div>
             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
@@ -696,23 +696,23 @@ export const TransactionsView = ({ onNavigateToPos }) => {
 
           {isSuperAdmin && (
             <div style={{
-              background: 'rgba(234, 179, 8, 0.08)',
-              border: '1px solid rgba(234, 179, 8, 0.3)',
+              background: '#fffbeb',
+              border: '1px solid #fcd34d',
               padding: '0.65rem 1.15rem',
               borderRadius: '10px',
               textAlign: 'right',
               minWidth: '200px'
             }}>
-              <div style={{ fontSize: '0.7rem', color: '#fde047', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
+              <div style={{ fontSize: '0.7rem', color: '#b45309', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
                 TOTAL LABA BERSIH
               </div>
-              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#facc15', fontFamily: 'var(--font-mono)' }}>
+              <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#b45309', fontFamily: 'var(--font-mono)' }}>
                 {formatCurrency(currentPeriodStats.totalProfit)}
               </div>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', display: 'flex', gap: '6px', justifyContent: 'flex-end', marginTop: '2px', alignItems: 'center' }}>
-                <span style={{ color: '#c084fc', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }}><IoConstructOutline size={12} /> Jasa: {formatCurrency(currentPeriodStats.profitJasa)}</span>
+                <span style={{ color: '#7e22ce', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }}><IoConstructOutline size={12} /> Jasa: {formatCurrency(currentPeriodStats.profitJasa)}</span>
                 <span>•</span>
-                <span style={{ color: '#38bdf8', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }}><IoCubeOutline size={12} /> Part: {formatCurrency(currentPeriodStats.profitSparepart)}</span>
+                <span style={{ color: '#0284c7', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }}><IoCubeOutline size={12} /> Part: {formatCurrency(currentPeriodStats.profitSparepart)}</span>
               </div>
             </div>
           )}
@@ -729,8 +729,8 @@ export const TransactionsView = ({ onNavigateToPos }) => {
         }}>
           {/* KARTU 1: KEUNTUNGAN JASA */}
           <div style={{
-            background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.14), rgba(30, 41, 59, 0.8))',
-            border: '1px solid rgba(168, 85, 247, 0.35)',
+            background: 'linear-gradient(135deg, #faf5ff, #ffffff)',
+            border: '1px solid #d8b4fe',
             borderRadius: '12px',
             padding: '1.1rem 1.25rem',
             position: 'relative',
@@ -742,8 +742,8 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                   width: '36px',
                   height: '36px',
                   borderRadius: '8px',
-                  background: 'rgba(168, 85, 247, 0.25)',
-                  color: '#c084fc',
+                  background: '#f3e8ff',
+                  color: '#7e22ce',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -752,7 +752,7 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                   <IoConstructOutline />
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#d8b4fe', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#6b21a8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                     Keuntungan Jasa (Servis)
                   </span>
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)' }}>
@@ -761,19 +761,19 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                 </div>
               </div>
               <span style={{
-                background: 'rgba(168, 85, 247, 0.2)',
-                color: '#c084fc',
+                background: '#f3e8ff',
+                color: '#7e22ce',
                 fontSize: '0.72rem',
                 fontWeight: 700,
                 padding: '2px 8px',
                 borderRadius: '99px',
-                border: '1px solid rgba(168, 85, 247, 0.3)'
+                border: '1px solid #d8b4fe'
               }}>
                 100% Ongkos Kerja
               </span>
             </div>
 
-            <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#c084fc', fontFamily: 'var(--font-mono)', margin: '0.35rem 0' }}>
+            <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#7e22ce', fontFamily: 'var(--font-mono)', margin: '0.35rem 0' }}>
               {formatCurrency(currentPeriodStats.profitJasa)}
             </div>
 
@@ -784,8 +784,8 @@ export const TransactionsView = ({ onNavigateToPos }) => {
 
           {/* KARTU 2: KEUNTUNGAN SPAREPART */}
           <div style={{
-            background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(30, 41, 59, 0.8))',
-            border: '1px solid rgba(56, 189, 248, 0.35)',
+            background: 'linear-gradient(135deg, #f0f9ff, #ffffff)',
+            border: '1px solid #bae6fd',
             borderRadius: '12px',
             padding: '1.1rem 1.25rem',
             position: 'relative',
@@ -797,8 +797,8 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                   width: '36px',
                   height: '36px',
                   borderRadius: '8px',
-                  background: 'rgba(56, 189, 248, 0.25)',
-                  color: '#38bdf8',
+                  background: '#e0f2fe',
+                  color: '#0284c7',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -807,7 +807,7 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                   <IoCubeOutline />
                 </div>
                 <div>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#7dd3fc', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#0369a1', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                     Keuntungan Sparepart
                   </span>
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-dim)' }}>
@@ -816,19 +816,19 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                 </div>
               </div>
               <span style={{
-                background: 'rgba(56, 189, 248, 0.2)',
-                color: '#38bdf8',
+                background: '#e0f2fe',
+                color: '#0284c7',
                 fontSize: '0.72rem',
                 fontWeight: 700,
                 padding: '2px 8px',
                 borderRadius: '99px',
-                border: '1px solid rgba(56, 189, 248, 0.3)'
+                border: '1px solid #bae6fd'
               }}>
                 Margin Penjualan Part
               </span>
             </div>
 
-            <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#38bdf8', fontFamily: 'var(--font-mono)', margin: '0.35rem 0' }}>
+            <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#0284c7', fontFamily: 'var(--font-mono)', margin: '0.35rem 0' }}>
               {formatCurrency(currentPeriodStats.profitSparepart)}
             </div>
 
@@ -1152,12 +1152,12 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                   <tr 
                     key={tx.id || tx.invoice_number} 
                     style={{ 
-                      borderBottom: '1px solid rgba(255, 255, 255, 0.05)', 
-                      background: isDraft ? 'rgba(245, 158, 11, 0.04)' : 'transparent',
+                      borderBottom: '1px solid var(--border-color)', 
+                      background: isDraft ? '#fffbeb' : 'transparent',
                       transition: 'background 0.15s' 
                     }}
                   >
-                    <td style={{ padding: '0.85rem 1rem', fontWeight: 700, fontFamily: 'var(--font-mono)', color: isDraft ? '#fbbf24' : '#60a5fa' }}>
+                    <td style={{ padding: '0.85rem 1rem', fontWeight: 700, fontFamily: 'var(--font-mono)', color: isDraft ? '#b45309' : '#2563eb' }}>
                       {tx.invoice_number}
                     </td>
                     <td style={{ padding: '0.85rem 1rem', color: 'var(--text-muted)', fontSize: '0.82rem' }}>
@@ -1169,7 +1169,7 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                     <td style={{ padding: '0.85rem 1rem' }}>
                       <div style={{ fontWeight: 600 }}>{tx.customer_name || 'Pelanggan Umum'}</div>
                       {(tx.vehicle_plate || tx.vehicle_model) && (
-                        <div style={{ fontSize: '0.75rem', color: isDraft ? '#fbbf24' : '#38bdf8', fontWeight: isDraft ? 700 : 400 }}>
+                        <div style={{ fontSize: '0.75rem', color: isDraft ? '#b45309' : '#0284c7', fontWeight: isDraft ? 700 : 500 }}>
                           {tx.vehicle_plate ? `[${tx.vehicle_plate.toUpperCase()}]` : ''} {tx.vehicle_model || ''}
                         </div>
                       )}
@@ -1186,9 +1186,9 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                           borderRadius: '4px',
                           fontSize: '0.72rem',
                           fontWeight: 800,
-                          background: 'rgba(245, 158, 11, 0.2)',
-                          color: '#fbbf24',
-                          border: '1px solid rgba(245, 158, 11, 0.4)'
+                          background: '#fef3c7',
+                          color: '#b45309',
+                          border: '1px solid #fcd34d'
                         }}>
                           DRAFT (MOTOR DITINGGAL)
                         </span>
@@ -1198,23 +1198,23 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                           borderRadius: '4px',
                           fontSize: '0.75rem',
                           fontWeight: 700,
-                          background: tx.payment_method === 'QRIS' ? 'rgba(168, 85, 247, 0.15)' : 'rgba(255, 255, 255, 0.08)',
-                          color: tx.payment_method === 'QRIS' ? '#c084fc' : 'inherit',
-                          border: tx.payment_method === 'QRIS' ? '1px solid rgba(168, 85, 247, 0.3)' : 'none'
+                          background: tx.payment_method === 'QRIS' ? '#f3e8ff' : '#f1f5f9',
+                          color: tx.payment_method === 'QRIS' ? '#7e22ce' : '#334155',
+                          border: tx.payment_method === 'QRIS' ? '1px solid #d8b4fe' : '1px solid #e2e8f0'
                         }}>
                           {tx.payment_method || 'CASH'}
                         </span>
                       )}
                     </td>
                     <td style={{ padding: '0.85rem 1rem', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
-                      <div style={{ fontWeight: 800, color: isDraft ? '#38bdf8' : '#34d399' }}>
+                      <div style={{ fontWeight: 800, color: isDraft ? '#0284c7' : '#15803d' }}>
                         {formatCurrency(tx.total_amount)}
                       </div>
                       {isDraft && (
                         Number(tx.cash_given) > 0 ? (
                           <div style={{ fontSize: '0.68rem', marginTop: '2px', lineHeight: 1.25 }}>
-                            <span style={{ color: '#fbbf24', fontWeight: 600 }}>DP: {formatCurrency(tx.cash_given)}</span>
-                            <div style={{ color: '#38bdf8', fontWeight: 700 }}>
+                            <span style={{ color: '#b45309', fontWeight: 600 }}>DP: {formatCurrency(tx.cash_given)}</span>
+                            <div style={{ color: '#0284c7', fontWeight: 700 }}>
                               Sisa: {formatCurrency(Math.max(0, Number(tx.total_amount) - Number(tx.cash_given)))}
                             </div>
                           </div>
@@ -1235,12 +1235,12 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                           const txProfit = getTxProfit(tx);
                           return (
                             <div>
-                              <div style={{ fontWeight: 800, color: '#facc15', fontFamily: 'var(--font-mono)', fontSize: '0.88rem' }}>
+                              <div style={{ fontWeight: 800, color: '#b45309', fontFamily: 'var(--font-mono)', fontSize: '0.88rem' }}>
                                 {formatCurrency(txProfit.totalProfit)}
                               </div>
                               <div style={{ fontSize: '0.68rem', color: 'var(--text-dim)', marginTop: '2px', display: 'flex', gap: '6px', justifyContent: 'flex-end', flexWrap: 'wrap', alignItems: 'center' }}>
-                                <span style={{ color: '#c084fc', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }} title="Keuntungan Jasa"><IoConstructOutline size={12} /> {formatCurrency(txProfit.profitJasa)}</span>
-                                <span style={{ color: '#38bdf8', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }} title="Keuntungan Sparepart"><IoCubeOutline size={12} /> {formatCurrency(txProfit.profitSparepart)}</span>
+                                <span style={{ color: '#7e22ce', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }} title="Keuntungan Jasa"><IoConstructOutline size={12} /> {formatCurrency(txProfit.profitJasa)}</span>
+                                <span style={{ color: '#0284c7', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }} title="Keuntungan Sparepart"><IoCubeOutline size={12} /> {formatCurrency(txProfit.profitSparepart)}</span>
                               </div>
                             </div>
                           );
@@ -1301,9 +1301,9 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                               onClick={() => setSelectedTx(tx)}
                               style={{
                                 padding: '0.4rem 0.75rem',
-                                background: 'rgba(59, 130, 246, 0.15)',
-                                border: '1px solid rgba(59, 130, 246, 0.3)',
-                                color: '#60a5fa',
+                                background: '#eff6ff',
+                                border: '1px solid #bfdbfe',
+                                color: '#2563eb',
                                 borderRadius: '6px',
                                 fontSize: '0.78rem',
                                 fontWeight: 700,
@@ -1322,9 +1322,9 @@ export const TransactionsView = ({ onNavigateToPos }) => {
                                 onClick={() => handleDeleteTx(tx)}
                                 style={{
                                   padding: '0.4rem 0.6rem',
-                                  background: 'rgba(239, 68, 68, 0.15)',
-                                  border: '1px solid rgba(239, 68, 68, 0.3)',
-                                  color: '#f87171',
+                                  background: '#fef2f2',
+                                  border: '1px solid #fecaca',
+                                  color: '#dc2626',
                                   borderRadius: '6px',
                                   fontSize: '0.78rem',
                                   fontWeight: 700,

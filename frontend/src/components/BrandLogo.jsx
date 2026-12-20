@@ -130,8 +130,8 @@ export const BrandLogo = ({
         alignItems: 'center',
         gap: '0.4rem',
         padding: '0.2rem 0.75rem',
-        background: 'rgba(225, 29, 72, 0.12)',
-        border: '1px solid rgba(225, 29, 72, 0.35)',
+        background: '#fef2f2',
+        border: '1px solid #fecaca',
         borderRadius: '999px',
         marginTop: '0.25rem',
       }}>
@@ -139,15 +139,14 @@ export const BrandLogo = ({
           width: '6px',
           height: '6px',
           borderRadius: '50%',
-          backgroundColor: '#facc15',
-          boxShadow: '0 0 8px #facc15',
+          backgroundColor: '#dc2626',
         }} />
         <span style={{
           fontSize: '0.68rem',
           fontWeight: 800,
           fontFamily: 'var(--font-mono, monospace)',
           letterSpacing: '0.18em',
-          color: '#facc15',
+          color: '#dc2626',
           textTransform: 'uppercase',
         }}>
           OFFICIAL WORKSHOP & POS
